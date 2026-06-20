@@ -1,0 +1,219 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+}
+
+.left{
+    width:55%;
+    background:linear-gradient(
+        rgba(0,0,0,0.4),
+        rgba(0,0,0,0.4)
+    ),
+    url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4");
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+.left-content{
+    text-align:center;
+}
+
+.left-content h1{
+    font-size:60px;
+    margin-bottom:10px;
+}
+
+.left-content p{
+    font-size:20px;
+}
+
+.right{
+    width:45%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:white;
+}
+
+.register-box{
+    width:400px;
+}
+
+.logo{
+    color:#e23744;
+    font-size:40px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.register-box h2{
+    margin-bottom:10px;
+    color:#333;
+}
+
+.register-box p{
+    color:gray;
+    margin-bottom:25px;
+}
+
+input,
+select{
+    width:100%;
+    padding:14px;
+    margin-bottom:15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    font-size:15px;
+}
+
+input:focus,
+select:focus{
+    outline:none;
+    border-color:#e23744;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    background:#e23744;
+    color:white;
+    font-size:16px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#c81e2c;
+}
+
+.login{
+    text-align:center;
+    margin-top:20px;
+}
+
+.login a{
+    text-decoration:none;
+    color:#e23744;
+    font-weight:bold;
+}
+
+@media(max-width:768px){
+
+    .left{
+        display:none;
+    }
+
+    .right{
+        width:100%;
+    }
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="left">
+
+    <div class="left-content">
+
+        <h1>Zomato</h1>
+
+        <p>Join and discover amazing food</p>
+
+    </div>
+
+</div>
+
+<div class="right">
+
+    <div class="register-box">
+
+        <div class="logo">
+            Zomato Clone
+        </div>
+
+        <h2>Create Account</h2>
+
+        <p>Register to get started</p>
+
+        <form action="/register_user" method="POST">
+
+            <input
+                type="text"
+                name="fullname"
+                placeholder="Full Name"
+                required
+            >
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Create Password"
+                required
+            >
+
+            <select name="role">
+
+                <option value="customer">
+                    Customer
+                </option>
+
+                <option value="owner">
+                    Restaurant Owner
+                </option>
+
+            </select>
+
+            <button type="submit">
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="login">
+
+            Already have an account?
+
+            <a href="index.html">
+                Login
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FoodDash — Find Food</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#111218;--surface:#1A1C25;--surface2:#21242F;--surface3:#272A36;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --red:#E23744;--red-dim:rgba(226,55,68,0.15);--red-glow:rgba(226,55,68,0.3);
+  --amber:#F59E0B;--amber-dim:rgba(245,158,11,0.12);
+  --green:#10B981;--green-dim:rgba(16,185,129,0.12);
+  --purple:#8B5CF6;--purple-dim:rgba(139,92,246,0.12);
+  --text:#F1F1F3;--muted:#6B7280;--muted2:#9CA3AF;
+}
+html{height:100%;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ─── NAVBAR ─── */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:60px;background:rgba(17,18,24,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;box-shadow:0 0 16px var(--red-glow);flex-shrink:0;}
+.logo-text{font-weight:800;font-size:0.95rem;color:var(--text);}
+.logo-text span{color:var(--red);}
+.nav-location{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);
+  cursor:pointer;font-size:0.75rem;color:var(--muted2);transition:border-color 0.2s;
+  margin-left:8px;
+}
+.nav-location:hover{border-color:var(--red);}
+.nav-location svg{width:13px;height:13px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-search{
+  flex:1;max-width:380px;
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:0 14px;height:36px;transition:border-color 0.2s,box-shadow 0.2s;
+}
+.nav-search:focus-within{border-color:var(--red);box-shadow:0 0 0 3px var(--red-dim);}
+.nav-search svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.nav-search input{background:none;border:none;outline:none;font-family:inherit;font-size:0.8rem;color:var(--text);width:100%;}
+.nav-search input::placeholder{color:var(--muted);}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.btn-icon{width:34px;height:34px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.18s;position:relative;}
+.btn-icon:hover{background:var(--red-dim);border-color:rgba(226,55,68,0.3);}
+.btn-icon svg{width:15px;height:15px;stroke:var(--muted2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.cart-count{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;font-size:0.55rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);}
+.user-avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--red),#ff6b35);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;cursor:pointer;}
+
+/* ─── LAYOUT ─── */
+.page{padding-top:60px;display:flex;min-height:100vh;}
+.main-content{flex:1;min-width:0;padding:24px 24px 80px;}
+.cart-sidebar{width:320px;min-width:320px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;padding:20px 20px 20px 0;display:flex;flex-direction:column;gap:16px;}
+.cart-sidebar::-webkit-scrollbar{width:3px;}
+.cart-sidebar::-webkit-scrollbar-thumb{background:var(--border);}
+
+/* ─── HERO ─── */
+.hero{
+  border-radius:18px;padding:28px 32px;margin-bottom:24px;
+  background:linear-gradient(135deg,#1e0a0c 0%,#1a1220 50%,#0d1a1e 100%);
+  border:1px solid rgba(226,55,68,0.15);
+  position:relative;overflow:hidden;
+  animation:fadeUp 0.5s ease both;
+}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(226,55,68,0.12),transparent 70%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-40px;left:20%;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,0.08),transparent 70%);pointer-events:none;}
+.hero-greeting{font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);margin-bottom:6px;}
+.hero-title{font-size:1.6rem;font-weight:800;letter-spacing:-0.02em;line-height:1.25;margin-bottom:6px;}
+.hero-title span{color:var(--red);}
+.hero-sub{font-size:0.82rem;color:var(--muted2);margin-bottom:20px;}
+.hero-stats{display:flex;gap:20px;}
+.hero-stat{display:flex;flex-direction:column;}
+.hero-stat-val{font-size:1.1rem;font-weight:800;color:var(--amber);}
+.hero-stat-label{font-size:0.65rem;color:var(--muted);margin-top:1px;}
+.hero-points{
+  position:absolute;right:28px;top:50%;transform:translateY(-50%);
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;padding:16px 20px;text-align:center;
+}
+.points-val{font-size:2rem;font-weight:800;color:var(--amber);line-height:1;}
+.points-label{font-size:0.65rem;color:var(--muted);margin-top:4px;letter-spacing:0.05em;text-transform:uppercase;}
+.points-badge{margin-top:8px;background:var(--amber-dim);color:var(--amber);font-size:0.6rem;font-weight:700;padding:3px 8px;border-radius:99px;}
+
+/* ─── SECTION ─── */
+.section{margin-bottom:26px;animation:fadeUp 0.5s ease both;}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-title{font-size:0.9rem;font-weight:700;}
+.sec-link{font-size:0.72rem;color:var(--red);cursor:pointer;transition:opacity 0.18s;}
+.sec-link:hover{opacity:0.7;}
+
+/* ─── CATEGORY PILLS ─── */
+.cat-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;}
+.cat-row::-webkit-scrollbar{display:none;}
+.cat-pill{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:12px 16px;border-radius:13px;
+  background:var(--surface);border:1px solid var(--border);
+  cursor:pointer;transition:background 0.18s,border-color 0.2s,transform 0.15s;
+  flex-shrink:0;min-width:72px;
+}
+.cat-pill:hover{background:var(--surface2);transform:translateY(-2px);}
+.cat-pill.active{background:var(--red-dim);border-color:rgba(226,55,68,0.4);}
+.cat-emoji{font-size:1.3rem;}
+.cat-name{font-size:0.62rem;font-weight:600;color:var(--muted2);white-space:nowrap;}
+.cat-pill.active .cat-name{color:var(--red);}
+
+/* ─── RESTAURANT GRID ─── */
+.rest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+.rest-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;cursor:pointer;
+  transition:transform 0.2s,box-shadow 0.2s,border-color 0.2s;
+  animation:fadeUp 0.5s ease both;
+}
+.rest-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,0.4);border-color:var(--border2);}
+.rest-img{
+  height:120px;display:flex;align-items:center;justify-content:center;
+  font-size:3rem;position:relative;overflow:hidden;
+}
+.rest-img-bg{position:absolute;inset:0;opacity:0.15;}
+.rest-badge{position:absolute;top:8px;left:8px;background:var(--green);color:#fff;font-size:0.58rem;font-weight:700;padding:3px 7px;border-radius:99px;}
+.rest-badge.offer{background:var(--red);}
+.rest-fav{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font-size:0.7rem;cursor:pointer;transition:transform 0.2s;}
+.rest-fav:hover{transform:scale(1.2);}
+.rest-info{padding:12px;}
+.rest-name{font-size:0.85rem;font-weight:700;margin-bottom:3px;}
+.rest-tags{font-size:0.67rem;color:var(--muted);margin-bottom:8px;}
+.rest-meta{display:flex;align-items:center;gap:8px;}
+.rest-rating{display:flex;align-items:center;gap:3px;background:var(--green-dim);color:var(--green);font-size:0.68rem;font-weight:700;padding:3px 7px;border-radius:6px;}
+.rest-time{font-size:0.67rem;color:var(--muted2);}
+.rest-cost{font-size:0.67rem;color:var(--muted2);}
+.rest-dot{width:3px;height:3px;border-radius:50%;background:var(--muted);}
+
+/* ─── ACTIVE ORDER TRACKER ─── */
+.tracker{
+  background:linear-gradient(135deg,#1a0e24,#0d1a1e);
+  border:1px solid rgba(139,92,246,0.2);
+  border-radius:14px;padding:16px;margin-bottom:26px;
+  animation:fadeUp 0.5s ease 0.1s both;
+  position:relative;overflow:hidden;
+}
+.tracker::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(139,92,246,0.04),rgba(6,182,212,0.04));pointer-events:none;}
+.tracker-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.tracker-title{font-size:0.82rem;font-weight:700;}
+.tracker-id{font-size:0.68rem;color:var(--muted);background:var(--surface2);padding:3px 8px;border-radius:6px;}
+.tracker-eta{font-size:0.72rem;color:var(--purple);font-weight:600;display:flex;align-items:center;gap:4px;}
+.tracker-eta svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+.progress-steps{display:flex;align-items:center;gap:0;margin-bottom:14px;}
+.step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;}
+.step-circle{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;border:2px solid var(--border);
+  background:var(--surface2);color:var(--muted);
+  transition:all 0.4s;position:relative;z-index:1;
+}
+.step-circle.done{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 12px rgba(16,185,129,0.4);}
+.step-circle.active{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 0 16px rgba(139,92,246,0.5);animation:stepPulse 1.5s ease-in-out infinite;}
+@keyframes stepPulse{0%,100%{box-shadow:0 0 16px rgba(139,92,246,0.5);}50%{box-shadow:0 0 28px rgba(139,92,246,0.8);}}
+.step-label{font-size:0.58rem;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;}
+.step.done .step-label,.step.active .step-label{color:var(--text);}
+.step-line{flex:1;height:2px;background:var(--border);margin-bottom:20px;transition:background 0.4s;}
+.step-line.done{background:linear-gradient(90deg,var(--green),var(--purple));}
+.tracker-rider{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:10px;padding:10px 12px;}
+.rider-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--purple),#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;}
+.rider-info{flex:1;}
+.rider-name{font-size:0.78rem;font-weight:600;}
+.rider-status{font-size:0.65rem;color:var(--muted);}
+.rider-call{width:30px;height:30px;border-radius:8px;background:var(--green-dim);border:1px solid rgba(16,185,129,0.2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.18s;}
+.rider-call:hover{background:rgba(16,185,129,0.25);}
+.rider-call svg{width:13px;height:13px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ─── ORDER HISTORY ─── */
+.history-list{display:flex;flex-direction:column;gap:10px;}
+.history-card{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);
+  cursor:pointer;transition:border-color 0.18s,background 0.18s;
+}
+.history-card:hover{background:var(--surface2);border-color:var(--border2);}
+.hist-emoji{width:42px;height:42px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.hist-info{flex:1;min-width:0;}
+.hist-rest{font-size:0.8rem;font-weight:600;}
+.hist-items{font-size:0.67rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hist-meta{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.hist-date{font-size:0.62rem;color:var(--muted);}
+.hist-status{font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--green-dim);color:var(--green);}
+.hist-total{font-size:0.85rem;font-weight:700;color:var(--amber);flex-shrink:0;}
+.reorder-btn{padding:6px 12px;border-radius:7px;background:var(--red-dim);border:1px solid rgba(226,55,68,0.25);color:var(--red);font-family:inherit;font-size:0.65rem;font-weight:700;cursor:pointer;transition:background 0.18s,transform 0.15s;white-space:nowrap;}
+.reorder-btn:hover{background:rgba(226,55,68,0.25);transform:scale(1.04);}
+
+/* ─── CART SIDEBAR ─── */
+.cart-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.cart-title{font-size:0.85rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;}
+.cart-rest-name{font-size:0.68rem;color:var(--muted);margin-top:2px;}
+.cart-items{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;}
+.cart-items::-webkit-scrollbar{width:3px;}
+.cart-items::-webkit-scrollbar-thumb{background:var(--border);}
+.cart-item{display:flex;align-items:center;gap:10px;}
+.ci-emoji{font-size:1rem;flex-shrink:0;}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-size:0.75rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-price{font-size:0.67rem;color:var(--muted);}
+.ci-qty{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.qty-btn{width:22px;height:22px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:0.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.15s;}
+.qty-btn:hover{background:var(--red-dim);border-color:rgba(226,55,68,0.3);color:var(--red);}
+.qty-val{font-size:0.75rem;font-weight:700;min-width:14px;text-align:center;}
+.cart-divider{height:1px;background:var(--border);}
+.cart-bill{display:flex;flex-direction:column;gap:6px;}
+.bill-row{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted2);}
+.bill-row.total{color:var(--text);font-weight:700;font-size:0.82rem;}
+.bill-row.total span:last-child{color:var(--amber);}
+.bill-row.savings{color:var(--green);font-size:0.68rem;}
+.btn-checkout{
+  width:100%;padding:13px;border:none;border-radius:11px;
+  background:linear-gradient(135deg,var(--red),#c41d30);
+  color:#fff;font-family:inherit;font-size:0.8rem;font-weight:700;
+  letter-spacing:0.05em;cursor:pointer;
+  position:relative;overflow:hidden;
+  transition:transform 0.15s,box-shadow 0.2s;
+  box-shadow:0 4px 20px var(--red-glow);
+}
+.btn-checkout::after{content:'';position:absolute;top:-50%;left:-75%;width:50%;height:200%;background:rgba(255,255,255,0.15);transform:skewX(-20deg);transition:left 0.5s ease;}
+.btn-checkout:hover::after{left:130%;}
+.btn-checkout:hover{transform:translateY(-2px);box-shadow:0 8px 28px var(--red-glow);}
+.cart-empty{text-align:center;padding:28px 0;}
+.cart-empty-emoji{font-size:2.5rem;margin-bottom:8px;}
+.cart-empty p{font-size:0.75rem;color:var(--muted);}
+
+/* ─── OFFERS STRIP ─── */
+.offers-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;}
+.offers-row::-webkit-scrollbar{display:none;}
+.offer-card{
+  flex-shrink:0;min-width:180px;padding:14px;border-radius:12px;
+  border:1px solid rgba(226,55,68,0.2);
+  background:linear-gradient(135deg,rgba(226,55,68,0.08),rgba(139,92,246,0.06));
+  cursor:pointer;transition:transform 0.18s;
+}
+.offer-card:hover{transform:translateY(-2px);}
+.offer-tag{font-size:0.6rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin-bottom:4px;}
+.offer-title{font-size:0.82rem;font-weight:700;margin-bottom:2px;}
+.offer-code{font-size:0.65rem;color:var(--muted2);display:flex;align-items:center;gap:4px;}
+.offer-code span{background:var(--surface2);padding:2px 6px;border-radius:4px;font-family:monospace;color:var(--amber);}
+
+/* ─── MINI PROMO BANNER ─── */
+.promo-banner{
+  border-radius:12px;padding:14px 18px;margin-bottom:16px;
+  background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(226,55,68,0.06));
+  border:1px solid rgba(245,158,11,0.15);
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  transition:border-color 0.2s;
+}
+.promo-banner:hover{border-color:rgba(245,158,11,0.3);}
+.promo-icon{font-size:1.5rem;}
+.promo-text{flex:1;}
+.promo-text strong{font-size:0.8rem;font-weight:700;}
+.promo-text p{font-size:0.68rem;color:var(--muted2);margin-top:2px;}
+.promo-arrow{color:var(--amber);font-size:1rem;}
+
+/* ─── TOAST ─── */
+.toast-container{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:999;align-items:center;}
+.toast{padding:10px 18px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:0.75rem;font-weight:500;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,0.5);animation:toastIn 0.3s ease,toastOut 0.3s ease 2.5s both;white-space:nowrap;}
+.toast.success{border-color:rgba(16,185,129,0.3);}
+.toast.error{border-color:rgba(226,55,68,0.3);}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes toastOut{from{opacity:1;}to{opacity:0;transform:translateY(10px);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─── FOOD MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:min(480px,92vw);max-height:80vh;overflow-y:auto;animation:modalIn 0.3s cubic-bezier(0.22,1,0.36,1);}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)translateY(20px);}to{opacity:1;transform:scale(1)translateY(0);}}
+.modal-header{padding:20px 20px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.modal-close{width:30px;height:30px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:1rem;color:var(--muted2);}
+.modal-close:hover{background:var(--red-dim);color:var(--red);}
+.modal-rest-info{flex:1;}
+.modal-rest-name{font-size:1rem;font-weight:800;margin-bottom:4px;}
+.modal-rest-meta{font-size:0.7rem;color:var(--muted2);display:flex;align-items:center;gap:8px;}
+.modal-divider{height:1px;background:var(--border);margin:14px 20px;}
+.modal-menu{padding:0 20px 20px;display:flex;flex-direction:column;gap:10px;}
+.modal-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);}
+.modal-item-emoji{font-size:1.4rem;width:44px;height:44px;background:var(--bg);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal-item-info{flex:1;}
+.modal-item-name{font-size:0.8rem;font-weight:600;}
+.modal-item-desc{font-size:0.65rem;color:var(--muted);margin-top:2px;}
+.modal-item-price{font-size:0.8rem;font-weight:700;color:var(--amber);}
+.btn-add{padding:6px 14px;border-radius:7px;background:var(--red);border:none;color:#fff;font-family:inherit;font-size:0.68rem;font-weight:700;cursor:pointer;transition:background 0.18s,transform 0.15s;white-space:nowrap;}
+.btn-add:hover{background:#c41d30;transform:scale(1.05);}
+
+/* scrollbar */
+*::-webkit-scrollbar{width:4px;height:4px;}
+*::-webkit-scrollbar-track{background:transparent;}
+*::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+@media(max-width:900px){
+  .cart-sidebar{display:none;}
+  .hero-points{display:none;}
+}
+@media(max-width:600px){
+  .main-content{padding:16px 14px 80px;}
+  .hero{padding:20px;}
+  .hero-title{font-size:1.2rem;}
+  .rest-grid{grid-template-columns:1fr 1fr;}
+}
+.container{
+  padding:20px;
+  color:white;
+}
+
+.layout{
+  display:flex;
+  gap:20px;
+  margin-top:20px;
+}
+
+.left, .middle, .right{
+  flex:1;
+  padding:10px;
+  border:1px solid #333;
+  min-height:400px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="nav-logo" href="#">
+    <div class="logo-mark">F</div>
+    <div class="logo-text">Food<span>Dash</span></div>
+  </a>
+  <div class="nav-location" onclick="showToast('📍 Lucknow, UP')">
+    <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Lucknow, UP
+    <svg viewBox="0 0 24 24" style="width:10px;height:10px;"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="nav-search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Search restaurants, dishes…" id="searchInput" oninput="filterRestaurants(this.value)"/>
+  </div>
+  <div class="nav-right">
+    <div class="btn-icon" onclick="showToast('❤️ 3 restaurants saved!')">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    </div>
+    <div class="btn-icon" onclick="showToast('🔔 No new notifications')">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+    </div>
+    <div class="btn-icon" onclick="toggleCartMobile()" style="position:relative;">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <div class="cart-count" id="navCartCount">3</div>
+    </div>
+    <div class="user-avatar">AR</div>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-greeting">Welcome back</div>
+      <div class="hero-title">Hey {{name}}, <span>hungry?</span></div>
+      <div class="hero-sub">7 restaurants delivering to your area right now</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-val">24</div><div class="hero-stat-label">Orders Placed</div></div>
+        <div class="hero-stat"><div class="hero-stat-val">₹8,240</div><div class="hero-stat-label">Total Spent</div></div>
+        <div class="hero-stat"><div class="hero-stat-val">4.8★</div><div class="hero-stat-label">Avg Rating Given</div></div>
+      </div>
+      <div class="hero-points">
+        <div class="points-val" id="pointsCount">0</div>
+        <div class="points-label">FD Points</div>
+        <div class="points-badge">🥇 Gold Member</div>
+      </div>
+    </div>
+
+    <!-- LIVE ORDER TRACKER -->
+    <div class="tracker">
+      <div class="tracker-header">
+        <div>
+          <div class="tracker-title">🛵 Your order is on the way!</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="tracker-eta">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ~12 min
+          </div>
+          <div class="tracker-id">#4821</div>
+        </div>
+      </div>
+      <div class="progress-steps">
+        <div class="step done" id="s1">
+          <div class="step-circle done">✓</div>
+          <div class="step-label">Ordered</div>
+        </div>
+        <div class="step-line done" id="l1"></div>
+        <div class="step done" id="s2">
+          <div class="step-circle done">✓</div>
+          <div class="step-label">Confirmed</div>
+        </div>
+        <div class="step-line done" id="l2"></div>
+        <div class="step active" id="s3">
+          <div class="step-circle active">🍳</div>
+          <div class="step-label">Preparing</div>
+        </div>
+        <div class="step-line" id="l3"></div>
+        <div class="step" id="s4">
+          <div class="step-circle">🛵</div>
+          <div class="step-label">On the way</div>
+        </div>
+        <div class="step-line" id="l4"></div>
+        <div class="step" id="s5">
+          <div class="step-circle">🏠</div>
+          <div class="step-label">Delivered</div>
+        </div>
+      </div>
+      <div class="tracker-rider">
+        <div class="rider-avatar">RK</div>
+        <div class="rider-info">
+          <div class="rider-name">Rahul Kumar</div>
+          <div class="rider-status">Your delivery partner · ⭐ 4.9</div>
+        </div>
+        <div class="rider-call" onclick="showToast('📞 Calling Rahul Kumar...')">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.46-.46a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- OFFERS -->
+    <div class="section" style="animation-delay:.1s">
+      <div class="sec-header"><div class="sec-title">🔥 Today's Offers</div><div class="sec-link">All offers →</div></div>
+      <div class="offers-row">
+        <div class="offer-card" onclick="copyCode('FIRST50')">
+          <div class="offer-tag">50% OFF</div>
+          <div class="offer-title">First order deal</div>
+          <div class="offer-code">Use code <span>FIRST50</span> · tap to copy</div>
+        </div>
+        <div class="offer-card" onclick="copyCode('FREEDEL')">
+          <div class="offer-tag">Free Delivery</div>
+          <div class="offer-title">Orders above ₹299</div>
+          <div class="offer-code">Use code <span>FREEDEL</span> · tap to copy</div>
+        </div>
+        <div class="offer-card" onclick="copyCode('GOLD20')">
+          <div class="offer-tag">Gold Member</div>
+          <div class="offer-title">Extra 20% off for you</div>
+          <div class="offer-code">Use code <span>GOLD20</span> · tap to copy</div>
+        </div>
+        <div class="offer-card" onclick="copyCode('LATENIGHT')">
+          <div class="offer-tag">Late Night</div>
+          <div class="offer-title">Order after 10 PM</div>
+          <div class="offer-code">Use code <span>LATENIGHT</span> · tap to copy</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="section" style="animation-delay:.15s">
+      <div class="sec-header"><div class="sec-title">What's on your mind?</div></div>
+      <div class="cat-row" id="catRow">
+        <div class="cat-pill active" onclick="filterCat('all',this)"><div class="cat-emoji">🍽️</div><div class="cat-name">All</div></div>
+        <div class="cat-pill" onclick="filterCat('pizza',this)"><div class="cat-emoji">🍕</div><div class="cat-name">Pizza</div></div>
+        <div class="cat-pill" onclick="filterCat('burger',this)"><div class="cat-emoji">🍔</div><div class="cat-name">Burgers</div></div>
+        <div class="cat-pill" onclick="filterCat('biryani',this)"><div class="cat-emoji">🍛</div><div class="cat-name">Biryani</div></div>
+        <div class="cat-pill" onclick="filterCat('chinese',this)"><div class="cat-emoji">🍜</div><div class="cat-name">Chinese</div></div>
+        <div class="cat-pill" onclick="filterCat('dessert',this)"><div class="cat-emoji">🍰</div><div class="cat-name">Desserts</div></div>
+        <div class="cat-pill" onclick="filterCat('healthy',this)"><div class="cat-emoji">🥗</div><div class="cat-name">Healthy</div></div>
+        <div class="cat-pill" onclick="filterCat('rolls',this)"><div class="cat-emoji">🌯</div><div class="cat-name">Rolls</div></div>
+        <div class="cat-pill" onclick="filterCat('dosa',this)"><div class="cat-emoji">🫓</div><div class="cat-name">South Indian</div></div>
+      </div>
+    </div>
+
+    <!-- RESTAURANTS -->
+    <div class="section" style="animation-delay:.2s">
+      <div class="sec-header">
+        <div class="sec-title">Restaurants near you <span style="color:var(--muted);font-weight:400;font-size:0.72rem;" id="restCountLabel"></span></div>
+        <div class="sec-link" onclick="showToast('Sorting options coming soon!')">Sort & Filter ↓</div>
+      </div>
+      <div class="rest-grid" id="restGrid"></div>
+    </div>
+
+    <!-- ORDER HISTORY -->
+    <div class="section" style="animation-delay:.25s">
+      <div class="sec-header"><div class="sec-title">Past Orders</div><div class="sec-link" onclick="showToast('Full order history coming soon!')">View all →</div></div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+  </div>
+
+  <!-- CART SIDEBAR -->
+  <div class="cart-sidebar">
+    <div class="cart-box">
+      <div>
+        <div class="cart-title">
+          Your Cart
+          <span style="font-size:0.65rem;color:var(--muted);font-weight:500;" id="cartItemCountLabel">3 items</span>
+        </div>
+        <div class="cart-rest-name">📍 Rathod's Kitchen</div>
+      </div>
+
+      <div class="cart-items" id="cartItems"></div>
+      <div id="restaurantList"></div>
+      <div class="cart-divider"></div>
+
+      <div class="promo-banner" onclick="copyCode('GOLD20')" style="margin-bottom:0;padding:10px 12px;">
+        <div class="promo-icon">🏷️</div>
+        <div class="promo-text">
+          <strong>Apply GOLD20 — save ₹68</strong>
+          <p>Tap to copy code</p>
+        </div>
+        <div class="promo-arrow">›</div>
+      </div>
+
+      <div class="cart-divider"></div>
+
+      <div class="cart-bill" id="cartBill"></div>
+
+      <button class="btn-checkout" onclick="checkout()">Place Order →</button>
+    </div>
+
+    <!-- MINI LOYALTY -->
+    <div class="cart-box" style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(139,92,246,0.06));border-color:rgba(245,158,11,0.15);">
+      <div class="cart-title" style="font-size:0.78rem;">🥇 Gold Member Perks</div>
+      <div style="font-size:0.68rem;color:var(--muted2);line-height:1.7;">
+        ✅ Free delivery on all orders<br>
+        ✅ Priority support 24/7<br>
+        ✅ 2× FD Points on every order<br>
+        ✅ Early access to new restaurants
+      </div>
+      <div style="font-size:0.65rem;color:var(--muted);text-align:center;">
+        <span style="color:var(--amber);font-weight:700;">340 more points</span> to reach Platinum
+      </div>
+      <div style="height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;">
+        <div style="width:65%;height:100%;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:99px;animation:grow 1.2s ease .5s both;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- RESTAURANT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <div class="modal-rest-info">
+        <div class="modal-rest-name" id="modalName"></div>
+        <div class="modal-rest-meta" id="modalMeta"></div>
+      </div>
+      <div class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">✕</div>
+    </div>
+    <div class="modal-divider"></div>
+    <div class="modal-menu" id="modalMenu"></div>
+  </div>
+</div>
+<script>
+let cart = [];
+</script>
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<style>
+@keyframes grow{from{width:0}to{width:65%}}
+</style>
+
+<script id="restaurant-data" type="application/json">
+{{ restaurants|tojson }}
+</script>
+
+<script>
+const restaurants = JSON.parse(
+ document.getElementById("restaurant-data").textContent
+);
+
+console.log(restaurants);
+</script>
+<script>
+
+function renderRestaurants() {
+  const grid =document.getElementById("restGrid");
+  grid.innerHTML = "";
+
+  restaurants.forEach(r => {
+    const div = document.createElement("div");
+
+div.className = "rest-card";
+
+div.onclick = () => openMenu(r.id);
+
+div.innerHTML=`
+<div class="rest-img">
+🍕
+</div>
+
+<div class="rest-info">
+
+<div class="rest-name">
+${r.resturent_name}
+</div>
+
+<div class="rest-tags">
+${r.cuisine}
+</div>
+
+<div class="rest-meta">
+
+<div class="rest-rating">
+⭐ 4.5
+</div>
+
+<div class="rest-time">
+30 min
+</div>
+
+</div>
+
+</div>
+`;
+
+    grid.appendChild(div);
+  });
+}
+
+function openMenu(id){
+
+    const restaurant = restaurants.find(r => r.id === id);
+
+    document.getElementById("modalOverlay")
+            .classList.add("open");
+
+    document.getElementById("modalName")
+            .innerText = restaurant.resturent_name;
+
+    document.getElementById("modalMeta")
+            .innerText = restaurant.cuisine;
+
+    let html = "";
+
+    restaurant.items.forEach(item => {
+
+        html += `
+        <div class="modal-item">
+
+            <div class="modal-item-emoji">
+                ${item.emoji}
+            </div>
+
+            <div class="modal-item-info">
+
+                <div class="modal-item-name">
+                    ${item.name}
+                </div>
+
+                <div class="modal-item-desc">
+                    ${item.description}
+                </div>
+
+            </div>
+
+            <div class="modal-item-price">
+                ₹${item.price}
+            </div>
+
+            <button
+                class="btn-add"
+                onclick="addToCart('${item.name}', ${item.price})"
+            >
+                Add
+            </button>
+
+        </div>
+        `;
+    });
+
+    document.getElementById("modalMenu").innerHTML = html;
+}
+
+function closeModal(e){
+
+    if(e.target.id === "modalOverlay"){
+        document
+          .getElementById("modalOverlay")
+          .classList.remove("open");
+    }
+
+}
+
+function addToCart(name,price){
+
+fetch("/add_to_cart",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+name:name,
+price:price,
+qty:1
+})
+})
+.then(r=>r.json())
+.then(data=>{
+
+showToast("Added");
+
+loadCart();
+
+});
+
+}
+function loadCart(){
+
+fetch("/get_cart")
+.then(r=>r.json())
+.then(data=>{
+
+cart = data.cart;
+
+renderCart();
+renderRestaurants();
+});
+}
+function loadOrders(){
+
+fetch("/my_orders")
+.then(r=>r.json())
+.then(data=>{
+
+let html="";
+
+data.orders.forEach(order=>{
+
+html += `
+<div class="history-card">
+<div class="hist-info">
+<div class="hist-rest">
+Order #${order.id}
+</div>
+<div class="hist-items">
+₹${order.total}
+</div>
+</div>
+<div class="hist-status">
+${order.status}
+</div>
+</div>
+`;
+
+});
+
+document.getElementById("historyList").innerHTML = html;
+
+});
+
+}
+function updateBill(){
+
+    let subtotal = 0;
+
+    cart.forEach(item => {
+        subtotal += item.price * item.qty;
+    });
+
+    let delivery = subtotal > 299 ? 0 : 40;
+
+    let total = subtotal + delivery;
+
+    document.getElementById("cartBill").innerHTML = `
+        <div class="bill-row">
+            <span>Subtotal</span>
+            <span>₹${subtotal}</span>
+        </div>
+
+        <div class="bill-row">
+            <span>Delivery</span>
+            <span>₹${delivery}</span>
+        </div>
+
+        <div class="bill-row total">
+            <span>Total</span>
+            <span>₹${total}</span>
+        </div>
+    `;
+
+    document.getElementById("navCartCount").innerText =
+        cart.reduce((a,b)=>a+b.qty,0);
+
+    document.getElementById("cartItemCountLabel").innerText =
+        cart.reduce((a,b)=>a+b.qty,0) + " items";
+}
+function showToast(message){
+
+    const container =
+        document.getElementById("toastContainer");
+
+    const toast =
+        document.createElement("div");
+
+    toast.className = "toast";
+
+    toast.innerText = message;
+
+    container.appendChild(toast);
+
+    setTimeout(()=>{
+        toast.remove();
+    },3000);
+}
+
+function renderCart() {
+
+    const box = document.getElementById("cartItems");
+
+    box.innerHTML = "";
+
+    cart.forEach((c,index) => {
+
+        box.innerHTML += `
+        <div class="cart-item">
+
+            <div class="ci-info">
+                <div class="ci-name">${c.name}</div>
+                <div class="ci-price">₹${c.price}</div>
+            </div>
+
+            <div class="ci-qty">
+                <button class="qty-btn"
+                 onclick="decreaseQty(${index})">-</button>
+
+                <span class="qty-val">${c.qty}</span>
+
+                <button class="qty-btn"
+                 onclick="increaseQty(${index})">+</button>
+            </div>
+
+        </div>
+        `;
+    });
+
+    updateBill();
+}
+function increaseQty(index){
+
+    cart[index].qty++;
+
+    renderCart();
+}
+
+function decreaseQty(index){
+
+    cart[index].qty--;
+
+    if(cart[index].qty <= 0){
+        cart.splice(index,1);
+    }
+
+    renderCart();
+}
+
+function checkout() {
+ fetch("/checkout", {
+    method: "POST",
+    headers:{
+        "Content-Type":"application/json"
+    },
+    body: JSON.stringify({
+        cart: cart
+    })
+}).then(r => r.json()).then(data => {
+    alert("Order placed: " + data.order_id);
+    cart = [];
+    renderCart();
+  });
+}
+
+renderRestaurants();
+function copyCode(code){
+ navigator.clipboard.writeText(code);
+ showToast(code + " copied!");
+}
+loadCart();
+loadOrders();
+renderRestaurants();
+</script>
+</body>
+</html>

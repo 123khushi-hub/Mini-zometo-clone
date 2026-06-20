@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FoodDash — Owner Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#111218;
+  --surface:#1A1C25;
+  --surface2:#21242F;
+  --border:rgba(255,255,255,0.07);
+  --red:#E23744;
+  --red-dim:rgba(226,55,68,0.15);
+  --amber:#F59E0B;
+  --amber-dim:rgba(245,158,11,0.12);
+  --green:#10B981;
+  --green-dim:rgba(16,185,129,0.12);
+  --blue:#3B82F6;
+  --blue-dim:rgba(59,130,246,0.12);
+  --cyan:#06B6D4;
+  --text:#F1F1F3;
+  --muted:#6B7280;
+  --muted2:#9CA3AF;
+  --sidebar-w:230px;
+  --header-h:64px;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;}
+
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  z-index:20;
+}
+.sidebar-logo{
+  padding:20px 20px 16px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.logo-mark{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:16px;color:#fff;
+  box-shadow:0 0 18px rgba(226,55,68,0.4);
+  flex-shrink:0;
+}
+.logo-text{font-weight:800;font-size:1rem;letter-spacing:-0.01em;}
+.logo-text span{color:var(--red);}
+.sidebar-section{padding:16px 12px 4px;font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;margin:2px 8px;
+  border-radius:10px;cursor:pointer;
+  font-size:0.82rem;font-weight:500;color:var(--muted2);
+  transition:background 0.18s,color 0.18s;
+  position:relative;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--red-dim);color:var(--red);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;border-radius:99px;background:var(--red);}
+.nav-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:0.6rem;font-weight:700;padding:2px 6px;border-radius:99px;min-width:18px;text-align:center;}
+.sidebar-bottom{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+.restaurant-status{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:11px;
+  background:var(--green-dim);border:1px solid rgba(16,185,129,0.2);
+  cursor:pointer;transition:opacity 0.2s;
+}
+.restaurant-status:hover{opacity:0.8;}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.status-info{flex:1;}
+.status-info p{font-size:0.72rem;font-weight:600;color:var(--green);}
+.status-info span{font-size:0.62rem;color:var(--muted);}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+.header{
+  height:var(--header-h);min-height:var(--header-h);
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+  z-index:10;
+}
+.header-title{font-size:1rem;font-weight:700;flex:1;}
+.header-title span{color:var(--muted);font-weight:400;font-size:0.82rem;margin-left:8px;}
+.header-actions{display:flex;align-items:center;gap:10px;}
+.btn-icon{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 0.18s;position:relative;
+}
+.btn-icon:hover{background:var(--red-dim);}
+.btn-icon svg{width:16px;height:16px;stroke:var(--muted2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--surface);}
+.avatar{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--red),#ff6b35);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.78rem;cursor:pointer;}
+.date-chip{padding:6px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:0.72rem;color:var(--muted2);}
+.content{flex:1;overflow-y:auto;padding:22px 24px;display:flex;gap:22px;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-track{background:transparent;}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+.left-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;}
+.right-col{width:310px;min-width:310px;display:flex;flex-direction:column;gap:20px;}
+
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:16px;cursor:default;
+  transition:transform 0.2s,box-shadow 0.2s;
+  animation:fadeUp 0.5s ease both;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.35);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.stat-card:nth-child(1){animation-delay:.05s;}
+.stat-card:nth-child(2){animation-delay:.1s;}
+.stat-card:nth-child(3){animation-delay:.15s;}
+.stat-card:nth-child(4){animation-delay:.2s;}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.stat-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.stat-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.stat-icon.red{background:var(--red-dim);color:var(--red);}
+.stat-icon.amber{background:var(--amber-dim);color:var(--amber);}
+.stat-icon.green{background:var(--green-dim);color:var(--green);}
+.stat-icon.blue{background:var(--blue-dim);color:var(--blue);}
+.stat-badge{font-size:0.65rem;font-weight:600;padding:3px 7px;border-radius:99px;}
+.stat-badge.up{background:var(--green-dim);color:var(--green);}
+.stat-badge.down{background:var(--red-dim);color:var(--red);}
+.stat-val{font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;}
+.stat-label{font-size:0.7rem;color:var(--muted);margin-top:2px;}
+
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;animation:fadeUp 0.5s ease .25s both;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-size:0.85rem;font-weight:700;}
+.card-sub{font-size:0.68rem;color:var(--muted);}
+.tab-group{display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:8px;}
+.tab{padding:4px 10px;border-radius:6px;font-size:0.68rem;font-weight:600;cursor:pointer;color:var(--muted);transition:background 0.18s,color 0.18s;}
+.tab.active{background:var(--red);color:#fff;}
+
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:8px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.bar{
+  width:100%;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,var(--red),rgba(226,55,68,0.35));
+  transition:height 0.8s cubic-bezier(0.22,1,0.36,1);
+  cursor:pointer;position:relative;min-height:4px;
+}
+.bar:hover::after{
+  content:attr(data-val);
+  position:absolute;top:-26px;left:50%;transform:translateX(-50%);
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);font-size:0.62rem;font-weight:600;
+  padding:3px 7px;border-radius:6px;white-space:nowrap;
+}
+.bar.today{background:linear-gradient(180deg,var(--amber),rgba(245,158,11,0.35));}
+.bar-label{font-size:0.6rem;color:var(--muted);}
+
+.menu-list{display:flex;flex-direction:column;gap:10px;max-height:260px;overflow-y:auto;}
+.menu-list::-webkit-scrollbar{width:3px;}
+.menu-list::-webkit-scrollbar-thumb{background:var(--border);}
+.menu-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:11px;
+  background:var(--surface2);border:1px solid transparent;
+  transition:border-color 0.2s,background 0.2s;
+}
+.menu-item:hover{border-color:var(--border);background:var(--surface);}
+.menu-emoji{width:38px;height:38px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.menu-info{flex:1;min-width:0;}
+.menu-name{font-size:0.8rem;font-weight:600;}
+.menu-meta{font-size:0.67rem;color:var(--muted);margin-top:1px;}
+.menu-price{font-size:0.85rem;font-weight:700;color:var(--amber);}
+.toggle{
+  width:34px;height:19px;border-radius:99px;
+  background:var(--border);position:relative;cursor:pointer;
+  transition:background 0.25s;flex-shrink:0;margin-left:8px;
+}
+.toggle.on{background:var(--green);}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:13px;height:13px;border-radius:50%;background:#fff;
+  transition:left 0.25s cubic-bezier(0.22,1,0.36,1);
+}
+.toggle.on::after{left:18px;}
+
+.myrest-section{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  animation:fadeUp 0.5s ease 0.3s both;
+}
+.myrest-head{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;margin-bottom:20px;flex-wrap:wrap;
+}
+.myrest-head-left{display:flex;flex-direction:column;gap:3px;}
+.myrest-title{
+  display:flex;align-items:center;gap:9px;
+  font-size:.88rem;font-weight:700;color:var(--text);line-height:1;
+}
+.myrest-title-icon{
+  width:30px;height:30px;border-radius:8px;
+  background:var(--red-dim);border:1px solid rgba(226,55,68,.22);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.myrest-title-icon svg{
+  width:14px;height:14px;stroke:var(--red);fill:none;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+}
+.myrest-subtitle{font-size:.68rem;color:var(--muted);padding-left:39px;}
+.myrest-count{
+  font-size:.6rem;font-weight:700;padding:3px 9px;border-radius:99px;
+  background:var(--red-dim);border:1px solid rgba(226,55,68,.2);
+  color:var(--red);white-space:nowrap;align-self:center;
+}
+.myrest-add-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;background:var(--red);color:#fff;
+  border:none;border-radius:9px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.72rem;font-weight:700;
+  cursor:pointer;text-decoration:none;
+  position:relative;overflow:hidden;
+  transition:background .18s,transform .15s,box-shadow .2s;
+  box-shadow:0 4px 16px rgba(226,55,68,.32);
+  white-space:nowrap;flex-shrink:0;
+}
+.myrest-add-btn::after{
+  content:'';position:absolute;top:-60%;left:-80%;
+  width:55%;height:220%;
+  background:rgba(255,255,255,.16);
+  transform:skewX(-20deg);transition:left .5s ease;
+}
+.myrest-add-btn:hover::after{left:150%;}
+.myrest-add-btn:hover{background:#cc2d39;transform:translateY(-1px);box-shadow:0 6px 22px rgba(226,55,68,.42);}
+.myrest-add-btn:active{transform:translateY(0);}
+.myrest-add-btn svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+
+.myrest-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:14px;
+}
+
+/* card */
+.myrest-card{
+  background:var(--surface2);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;overflow:hidden;
+  display:flex;flex-direction:column;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  animation:fadeUp .4s ease both;position:relative;
+}
+.myrest-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--red),rgba(226,55,68,0));
+  border-radius:12px 0 0 12px;opacity:0;transition:opacity .22s;
+}
+.myrest-card:hover::before{opacity:1;}
+.myrest-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 36px rgba(0,0,0,.45);
+  border-color:rgba(226,55,68,.2);
+}
+.myrest-card:nth-child(1){animation-delay:.04s;}
+.myrest-card:nth-child(2){animation-delay:.10s;}
+.myrest-card:nth-child(3){animation-delay:.16s;}
+.myrest-card:nth-child(4){animation-delay:.22s;}
+
+.myrest-banner{height:88px;position:relative;overflow:hidden;flex-shrink:0;}
+.myrest-banner img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease;}
+.myrest-card:hover .myrest-banner img{transform:scale(1.04);}
+.myrest-banner-fallback{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;font-size:2.6rem;
+}
+.myrest-banner::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(0,0,0,.08) 0%,rgba(0,0,0,.5) 100%);
+  pointer-events:none;
+}
+.myrest-status{
+  position:absolute;top:9px;right:9px;z-index:2;
+  font-size:.56rem;font-weight:800;
+  letter-spacing:.07em;text-transform:uppercase;
+  padding:3px 9px;border-radius:99px;
+}
+.myrest-status.open{background:rgba(16,185,129,.9);color:#fff;box-shadow:0 0 10px rgba(16,185,129,.4);}
+.myrest-status.closed{background:rgba(75,85,99,.85);color:#d1d5db;}
+.myrest-logo{
+  position:absolute;bottom:-16px;left:14px;z-index:3;
+  width:38px;height:38px;border-radius:9px;
+  border:2.5px solid var(--surface2);
+  overflow:hidden;background:var(--bg);
+  box-shadow:0 2px 10px rgba(0,0,0,.5);
+  transition:transform .2s;
+}
+.myrest-card:hover .myrest-logo{transform:scale(1.06);}
+.myrest-logo img{width:100%;height:100%;object-fit:cover;}
+.myrest-logo-fallback{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.9rem;color:#fff;
+}
+
+
+.myrest-body{padding:24px 14px 14px;display:flex;flex-direction:column;gap:0;flex:1;}
+.myrest-name-row{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;gap:8px;margin-bottom:10px;
+}
+.myrest-name{font-size:.86rem;font-weight:700;color:var(--text);line-height:1.3;flex:1;}
+.myrest-cuisine{
+  font-size:.56rem;font-weight:700;
+  padding:3px 8px;border-radius:99px;
+  background:var(--amber-dim);border:1px solid rgba(245,158,11,.2);
+  color:var(--amber);white-space:nowrap;flex-shrink:0;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.myrest-info{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.myrest-info-row{
+  display:flex;align-items:flex-start;gap:7px;
+  font-size:.68rem;color:var(--muted2);line-height:1.45;
+}
+.myrest-info-row svg{
+  width:11px;height:11px;stroke:var(--muted);fill:none;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  flex-shrink:0;margin-top:1.5px;
+}
+.myrest-info-row span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.myrest-hours{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 10px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:7px;
+  font-size:.66rem;color:var(--muted2);margin-bottom:12px;
+}
+.myrest-hours svg{width:11px;height:11px;stroke:var(--amber);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.myrest-hours b{color:var(--text);font-weight:600;}
+.myrest-hours-sep{color:#4B5563;font-size:.55rem;}
+.myrest-desc{
+  font-size:.67rem;color:var(--muted);line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  padding:7px 9px 7px 11px;
+  background:rgba(255,255,255,.02);
+  border-left:2px solid rgba(226,55,68,.28);
+  border-radius:0 6px 6px 0;
+  margin-bottom:14px;flex:1;
+}
+
+.myrest-actions{
+  display:flex;gap:7px;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.05);
+  margin-top:auto;
+}
+.myrest-btn{
+  flex:1;padding:8px 0;border-radius:8px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.65rem;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:background .16s,border-color .16s,transform .15s;
+  text-decoration:none;border:1px solid transparent;letter-spacing:.02em;
+}
+.myrest-btn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.myrest-btn:hover{transform:translateY(-1px);}
+.myrest-btn-view{background:rgba(6,182,212,.08);border-color:rgba(6,182,212,.18);color:var(--cyan);}
+.myrest-btn-view:hover{background:rgba(6,182,212,.18);border-color:rgba(6,182,212,.35);}
+.myrest-btn-edit{background:var(--blue-dim);border-color:rgba(59,130,246,.18);color:var(--blue);}
+.myrest-btn-edit:hover{background:rgba(59,130,246,.22);border-color:rgba(59,130,246,.35);}
+.myrest-btn-delete{background:var(--red-dim);border-color:rgba(226,55,68,.16);color:var(--red);}
+.myrest-btn-delete:hover{background:rgba(226,55,68,.22);border-color:rgba(226,55,68,.35);}
+
+
+.myrest-empty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;
+  padding:44px 20px 38px;gap:10px;
+  animation:fadeUp .4s ease both;
+}
+.myrest-empty-ring{
+  width:72px;height:72px;border-radius:18px;
+  background:rgba(255,255,255,.03);
+  border:1.5px dashed rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;margin-bottom:8px;position:relative;
+}
+.myrest-empty-ring::after{
+  content:'';position:absolute;inset:-8px;border-radius:24px;
+  border:1px solid rgba(226,55,68,.1);
+  animation:emptyPulse 3s ease-in-out infinite;
+}
+@keyframes emptyPulse{
+  0%,100%{opacity:.5;transform:scale(1);}
+  50%{opacity:1;transform:scale(1.04);}
+}
+.myrest-empty h3{font-size:.88rem;font-weight:700;color:var(--text);margin-top:4px;}
+.myrest-empty p{font-size:.71rem;color:var(--muted);max-width:220px;line-height:1.65;}
+
+.order-feed{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;overflow-x:hidden;}
+.order-feed::-webkit-scrollbar{width:3px;}
+.order-feed::-webkit-scrollbar-thumb{background:var(--border);}
+.order-card{
+  display:flex;flex-direction:column;gap:6px;
+  padding:12px;border-radius:12px;
+  background:var(--surface2);border:1px solid var(--border);
+  animation:slideIn 0.35s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.order-top{display:flex;align-items:center;justify-content:space-between;}
+.order-id{font-size:0.68rem;font-weight:700;color:var(--muted);}
+.order-status{font-size:0.62rem;font-weight:700;padding:3px 8px;border-radius:99px;}
+.order-status.new{background:var(--red-dim);color:var(--red);}
+.order-status.prep{background:var(--amber-dim);color:var(--amber);}
+.order-status.ready{background:var(--green-dim);color:var(--green);}
+.order-status.delivered{background:var(--blue-dim);color:var(--blue);}
+.order-customer{font-size:0.78rem;font-weight:600;}
+.order-items{font-size:0.67rem;color:var(--muted);line-height:1.5;}
+.order-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:2px;}
+.order-time{font-size:0.62rem;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.order-time svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;}
+.order-total{font-size:0.78rem;font-weight:700;color:var(--amber);}
+.order-actions{display:flex;gap:6px;margin-top:4px;}
+.btn-sm{
+  flex:1;padding:6px 0;border-radius:7px;border:none;
+  font-family:inherit;font-size:0.65rem;font-weight:700;cursor:pointer;
+  transition:opacity 0.18s,transform 0.15s;letter-spacing:0.04em;
+}
+.btn-sm:hover{opacity:0.85;transform:translateY(-1px);}
+.btn-accept{background:var(--green-dim);color:var(--green);border:1px solid rgba(16,185,129,0.2);}
+.btn-reject{background:var(--red-dim);color:var(--red);border:1px solid rgba(226,55,68,0.2);}
+.btn-ready{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+
+.review-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);margin-bottom:8px;}
+.review-top{display:flex;align-items:center;justify-content:space-between;}
+.review-author{font-size:0.75rem;font-weight:600;}
+.stars{display:flex;gap:2px;}
+.star{font-size:0.7rem;color:var(--amber);}
+.star.empty{color:var(--border);}
+.review-text{font-size:0.7rem;color:var(--muted2);line-height:1.5;}
+.review-time{font-size:0.62rem;color:var(--muted);}
+
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.quick-btn{
+  padding:12px 10px;border-radius:11px;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:background 0.18s,border-color 0.18s,transform 0.15s;
+  text-align:center;
+}
+.quick-btn:hover{background:var(--red-dim);border-color:rgba(226,55,68,0.25);transform:translateY(-2px);}
+.quick-btn svg{width:20px;height:20px;stroke:var(--muted2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.quick-btn:hover svg{stroke:var(--red);}
+.quick-btn span{font-size:0.67rem;font-weight:600;color:var(--muted2);}
+.quick-btn:hover span{color:var(--red);}
+
+
+.live-badge{display:flex;align-items:center;gap:5px;background:var(--red-dim);border:1px solid rgba(226,55,68,0.25);padding:4px 10px;border-radius:99px;font-size:0.65rem;font-weight:700;color:var(--red);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1.2s ease-in-out infinite;}
+.toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:999;}
+.toast{
+  padding:10px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);
+  font-size:0.75rem;font-weight:500;color:var(--text);
+  box-shadow:0 8px 24px rgba(0,0,0,0.5);
+  animation:toastIn 0.3s ease,toastOut 0.3s ease 2.7s both;
+  display:flex;align-items:center;gap:8px;max-width:280px;
+}
+.toast.success{border-color:rgba(16,185,129,0.3);background:var(--green-dim);}
+.toast.error{border-color:rgba(226,55,68,0.3);background:var(--red-dim);}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+@keyframes toastOut{from{opacity:1;}to{opacity:0;transform:translateX(20px);}}
+.myrest-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.72);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  z-index:800;display:none;align-items:center;justify-content:center;
+}
+.myrest-overlay.open{display:flex;}
+.myrest-modal{
+  background:var(--surface);border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;padding:28px;width:min(390px,92vw);
+  box-shadow:0 28px 70px rgba(0,0,0,.65);
+  animation:modalPop .28s cubic-bezier(.22,1,.36,1);
+}
+@keyframes modalPop{from{opacity:0;transform:scale(.94) translateY(14px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.myrest-modal-icon{
+  width:46px;height:46px;border-radius:12px;
+  background:var(--red-dim);border:1px solid rgba(226,55,68,.25);
+  display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+}
+.myrest-modal-icon svg{width:21px;height:21px;stroke:var(--red);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.myrest-modal h3{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:7px;}
+.myrest-modal p{font-size:.74rem;color:var(--muted2);line-height:1.65;margin-bottom:22px;}
+.myrest-modal p strong{color:var(--text);}
+.myrest-modal-btns{display:flex;gap:10px;}
+.myrest-modal-cancel{
+  flex:1;padding:11px;border:1px solid rgba(255,255,255,.1);border-radius:9px;
+  background:rgba(255,255,255,.04);color:var(--muted2);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.76rem;font-weight:600;cursor:pointer;
+  transition:background .16s,color .16s;
+}
+.myrest-modal-cancel:hover{background:rgba(255,255,255,.08);color:var(--text);}
+.myrest-modal-confirm{
+  flex:1;padding:11px;border:none;border-radius:9px;
+  background:var(--red);color:#fff;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;
+  transition:background .16s,transform .15s,box-shadow .18s;
+  box-shadow:0 4px 14px rgba(226,55,68,.32);
+}
+.myrest-modal-confirm:hover{background:#cc2d39;transform:translateY(-1px);box-shadow:0 6px 20px rgba(226,55,68,.42);}
+
+/* myrest toasts */
+.myrest-toasts{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:900;pointer-events:none;}
+.myrest-toast{
+  padding:11px 16px;border-radius:10px;background:var(--surface);
+  border:1px solid rgba(255,255,255,.08);
+  font-size:.73rem;font-weight:500;color:var(--text);
+  box-shadow:0 8px 26px rgba(0,0,0,.55);
+  display:flex;align-items:center;gap:8px;
+  animation:toastIn .28s ease,toastOut .28s ease 2.6s both;
+  pointer-events:auto;max-width:280px;
+}
+.myrest-toast.ok{border-color:rgba(16,185,129,.3);}
+.myrest-toast.err{border-color:rgba(226,55,68,.3);}
+
+*::-webkit-scrollbar{width:4px;height:4px;}
+*::-webkit-scrollbar-track{background:transparent;}
+*::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+
+@media(max-width:1100px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .right-col{width:270px;min-width:270px;}
+}
+@media(max-width:640px){
+  .myrest-grid{grid-template-columns:1fr;}
+  .myrest-head{flex-direction:column;gap:12px;}
+  .myrest-add-btn{width:100%;justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">F</div>
+    <div class="logo-text">Food<span>Dash</span></div>
+  </div>
+
+  <div class="sidebar-section">Main</div>
+  <div class="nav-item active">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </div>
+  <div class="nav-item" onclick="showToast('Orders page coming soon!','success')">
+    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+    Orders
+    <span class="nav-badge" id="orderCount">4</span>
+  </div>
+  <div class="nav-item" onclick="showToast('Menu editor coming soon!','success')">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    Menu
+  </div>
+  <div class="nav-item" onclick="showToast('Analytics coming soon!','success')">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Analytics
+  </div>
+
+  <div class="sidebar-section">Business</div>
+  <div class="nav-item" onclick="showToast('Reviews module coming soon!','success')">
+    <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    Reviews
+  </div>
+  <div class="nav-item" onclick="showToast('Offers module coming soon!','success')">
+    <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+    Offers
+  </div>
+  <div class="nav-item" onclick="showToast('Settings coming soon!','success')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    Settings
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="restaurant-status" onclick="toggleRestaurant()">
+      <div class="status-dot" id="statusDot"></div>
+      <div class="status-info">
+        <p id="statusText">Restaurant Open</p>
+        <span id="statusSub">Tap to toggle</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-title">
+      Good evening, Rathod's Kitchen
+      <span>/ Dashboard</span>
+    </div>
+    <div class="header-actions">
+      <div class="date-chip" id="dateChip"></div>
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+      <div class="btn-icon" onclick="showToast('No new notifications','success')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="avatar">RK</div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══ LEFT COLUMN ══ -->
+    <div class="left-col">
+
+      <!-- 1. STAT CARDS -->
+  <!-- 1. STAT CARDS -->
+<div class="stats-grid">
+
+  <!-- Total Owners -->
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon red">
+        <svg viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+        </svg>
+      </div>
+      <span class="stat-badge up">System</span>
+    </div>
+    <div class="stat-val">{{ total_owners }}</div>
+    <div class="stat-label">Total Owners</div>
+  </div>
+
+  <!-- Revenue -->
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon amber">
+        <svg viewBox="0 0 24 24">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+        </svg>
+      </div>
+      <span class="stat-badge up">Live</span>
+    </div>
+    <div class="stat-val" id="statRevenue">₹{{ revenue or 0 }}</div>
+    <div class="stat-label">Total Revenue</div>
+  </div>
+
+  <!-- Rating -->
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon green">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </div>
+      <span class="stat-badge up">Live</span>
+    </div>
+    <div class="stat-val" id="statRating">{{ avg_rating or 0.0 }}</div>
+    <div class="stat-label">Avg Rating</div>
+  </div>
+
+  <!-- Prep Time -->
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon blue">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <span class="stat-badge up">Live</span>
+    </div>
+    <div class="stat-val" id="statTime">{{ avg_time or 0 }}m</div>
+    <div class="stat-label">Avg Prep Time</div>
+  </div>
+
+</div>
+
+      <!-- 2. REVENUE CHART -->
+     <!-- 2. REVENUE CHART -->
+<div class="card">
+
+  <div class="card-header">
+    <div>
+      <div class="card-title">Revenue Overview</div>
+      <div class="card-sub">Weekly performance</div>
+    </div>
+
+    <div class="tab-group">
+      <div class="tab active" onclick="switchTab(this,'week')">Week</div>
+      <div class="tab" onclick="switchTab(this,'month')">Month</div>
+    </div>
+  </div>
+
+  <div class="bar-chart" id="barChart"></div>
+
+</div>
+
+      <!-- 3. MENU ITEMS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Menu Items</div>
+            <div class="card-sub">Toggle availability</div>
+          </div>
+        <div style="display:flex;gap:8px;">
+
+    <a href="/restaurant_register_page"
+       style="
+       background:var(--cyan);
+       color:#fff;
+       font-size:0.68rem;
+       font-weight:700;
+       padding:6px 12px;
+       border-radius:8px;
+       cursor:pointer;
+       text-decoration:none;
+       display:inline-flex;
+       align-items:center;">
+       + Add Restaurant
+    </a>
+  
+</div>
+        </div>
+        <div class="menu-list" id="menuList"></div>
+        
+      </div>
+
+      <div class="myrest-section">
+
+      {% if restaurants %}
+<div class="myrest-grid">
+
+{% for r in restaurants %}
+
+<div class="myrest-card" style="animation-delay: 0.1s;">
+
+    <div class="myrest-body">
+
+      <div class="myrest-name-row">
+        <div class="myrest-name"> {{r.resturent_name }}</div>
+        <div class="myrest-cuisine">{{ r.cuisine }}</div>
+      </div>
+
+      <div class="myrest-info">
+        <div class="myrest-info-row">
+          <span>{{ r.address }}</span>
+        </div>
+
+        <div class="myrest-info-row">
+          <span>{{ r.phone }}</span>
+        </div>
+
+        <div class="myrest-info-row">
+          <span>{{ r.email }}</span>
+        </div>
+      </div>
+
+      <div class="myrest-hours">
+        <b>{{ r.opening_time }}</b>
+        <span>●</span>
+        <b>{{ r.closing_time }}</b>
+      </div>
+
+      {% if r.description %}
+      <div class="myrest-desc">
+        {{ r.description }}
+      </div>
+      {% endif %}
+      {% if r["items"] %}
+<div style="margin-top:15px;">
+  <h4>Menu Items</h4>
+
+    {% for item in r["items"] %}
+  <div style="
+      padding:10px;
+      margin:8px 0;
+      border:1px solid #333;
+      border-radius:10px;
+      background:#111;
+  ">
+      <b>{{ item.emoji }} {{ item.name }}</b><br>
+
+      ₹{{ item.price }}<br>
+
+      <small>{{ item.description }}</small>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+      <div class="myrest-actions">
+
+        <a href="/restaurant/{{ r.id }}" class="myrest-btn myrest-btn-view">
+          View
+        </a>
+
+ <a href="/edit_resturent/{{ r.id }}" class="myrest-btn myrest-btn-edit">
+    Edit
+</a>
+     <a href="/menu_form/{{r.id}}"
+       style="
+       background:var(--red);
+       color:#fff;
+       font-size:0.68rem;
+       font-weight:700;
+       padding:6px 12px;
+       border-radius:8px;
+       cursor:pointer;
+       text-decoration:none;
+       display:inline-flex;
+       align-items:center;">
+       + Add Item
+    </a>
+<a href="/delete_resturent/{{ r.id }}"
+   class="myrest-btn myrest-btn-delete"
+   onclick="return confirm('Are you sure you want to delete this restaurant?')">
+   Delete
+</a>
+      </div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+{% endif %}
+        <!-- ══ PREVIEW CARDS (remove in production) ══ -->
+        <div class="myrest-grid" id="myrestGrid">
+
+          <!-- Card 1 -->
+          <div class="myrest-card" style="animation-delay:.04s;">
+            <div class="myrest-banner">
+              <div class="myrest-banner-fallback" style="background:linear-gradient(135deg,#1e0a0c,#1a1020,#0d1a1e);">🍛</div>
+              <span class="myrest-status open">Open</span>
+              <div class="myrest-logo">
+                <div class="myrest-logo-fallback" style="background:linear-gradient(135deg,#E23744,#a8001b);">R</div>
+              </div>
+            </div>
+            <div class="myrest-body">
+              <div class="myrest-name-row">
+                <div class="myrest-name">Rathod's Kitchen</div>
+                <div class="myrest-cuisine">North Indian</div>
+              </div>
+              <div class="myrest-info">
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span>12, MG Road, Lucknow, UP — 226001</span>
+                </div>
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.46-.46a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+                  <span>+91 98765 43210</span>
+                </div>
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+                  <span>owner@rathodskitchen.com</span>
+                </div>
+              </div>
+              <div class="myrest-hours">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <b>09:00 AM</b><span class="myrest-hours-sep">●</span><b>11:00 PM</b>
+              </div>
+              <div class="myrest-desc">Authentic North Indian flavors with slow-cooked gravies and tandoor-fresh breads. Family recipes passed down for 3 generations.</div>
+              <div class="myrest-actions">
+                <a href="#" class="myrest-btn myrest-btn-view"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View</a>
+                <a href="#" class="myrest-btn myrest-btn-edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</a>
+                <button type="button" class="myrest-btn myrest-btn-delete" onclick="myrestDelete(1,'Rathod\'s Kitchen')">
+                  <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>Delete
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="myrest-card" style="animation-delay:.10s;">
+            <div class="myrest-banner">
+              <div class="myrest-banner-fallback" style="background:linear-gradient(135deg,#1a0a0a,#200a00);">🍕</div>
+              <span class="myrest-status open">Open</span>
+              <div class="myrest-logo">
+                <div class="myrest-logo-fallback" style="background:linear-gradient(135deg,#3B82F6,#1d4ed8);">P</div>
+              </div>
+            </div>
+            <div class="myrest-body">
+              <div class="myrest-name-row">
+                <div class="myrest-name">Pizza Palace</div>
+                <div class="myrest-cuisine">Italian</div>
+              </div>
+              <div class="myrest-info">
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span>45, Hazratganj, Lucknow, UP — 226001</span>
+                </div>
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.46-.46a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+                  <span>+91 87654 32109</span>
+                </div>
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+                  <span>hello@pizzapalace.in</span>
+                </div>
+              </div>
+              <div class="myrest-hours">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <b>11:00 AM</b><span class="myrest-hours-sep">●</span><b>11:30 PM</b>
+              </div>
+              <div class="myrest-desc">Wood-fired pizzas with authentic Italian sauce and premium toppings. Voted best pizza in Lucknow 2023.</div>
+              <div class="myrest-actions">
+                <a href="#" class="myrest-btn myrest-btn-view"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View</a>
+                <a href="#" class="myrest-btn myrest-btn-edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</a>
+                <button type="button" class="myrest-btn myrest-btn-delete" onclick="myrestDelete(2,'Pizza Palace')">
+                  <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>Delete
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="myrest-card" style="animation-delay:.16s;">
+            <div class="myrest-banner">
+              <div class="myrest-banner-fallback" style="background:linear-gradient(135deg,#001a08,#001a14);">🍔</div>
+              <span class="myrest-status closed">Closed</span>
+              <div class="myrest-logo">
+                <div class="myrest-logo-fallback" style="background:linear-gradient(135deg,#10B981,#047857);">B</div>
+              </div>
+            </div>
+            <div class="myrest-body">
+              <div class="myrest-name-row">
+                <div class="myrest-name">Burger Barn</div>
+                <div class="myrest-cuisine">Fast Food</div>
+              </div>
+              <div class="myrest-info">
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span>8, Gomti Nagar, Lucknow, UP — 226010</span>
+                </div>
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.46-.46a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+                  <span>+91 76543 21098</span>
+                </div>
+                <div class="myrest-info-row">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+                  <span>contact@burgerbarn.co.in</span>
+                </div>
+              </div>
+              <div class="myrest-hours">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <b>12:00 PM</b><span class="myrest-hours-sep">●</span><b>10:00 PM</b>
+              </div>
+              <div class="myrest-desc">Juicy veg &amp; non-veg burgers made fresh to order. Crispy fries, loaded shakes, and daily combos under ₹200.</div>
+              <div class="myrest-actions">
+                <a href="#" class="myrest-btn myrest-btn-view"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View</a>
+                <a href="#" class="myrest-btn myrest-btn-edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</a>
+                <button type="button" class="myrest-btn myrest-btn-delete" onclick="myrestDelete(3,'Burger Barn')">
+                  <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>Delete
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end .myrest-grid -->
+
+      </div><!-- end .myrest-section -->
+
+    </div><!-- end .left-col -->
+
+    <!-- ══ RIGHT COLUMN ══ -->
+    <div class="right-col">
+
+      <!-- LIVE ORDERS -->
+      <div class="card" style="flex:1;display:flex;flex-direction:column;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Live Orders</div>
+            <div class="card-sub" id="pendingCount">4 pending</div>
+          </div>
+          <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+        </div>
+        <div class="order-feed" id="orderFeed"></div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">Quick Actions</div>
+        <div class="quick-grid">
+          <div class="quick-btn" onclick="showToast('Print report generated!','success')">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print Report</span>
+          </div>
+          <div class="quick-btn" onclick="showToast('Promo activated!','success')">
+            <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span>New Promo</span>
+          </div>
+          <div class="quick-btn" onclick="showToast('Inventory checked!','success')">
+            <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+            <span>Inventory</span>
+          </div>
+          <div class="quick-btn" onclick="showToast('Support ticket raised!','success')">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            <span>Support</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT REVIEWS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Reviews</div>
+          <div style="font-size:0.68rem;color:var(--muted);cursor:pointer;" onclick="showToast('All reviews page coming soon!','success')">View all →</div>
+        </div>
+        <div id="reviewList"></div>
+      </div>
+
+    </div><!-- end .right-col -->
+
+  </div><!-- end .content -->
+</div><!-- end .main -->
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- DELETE MODAL -->
+<div class="myrest-overlay" id="myrestOverlay">
+  <div class="myrest-modal">
+    <div class="myrest-modal-icon">
+      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+    </div>
+    <h3>Delete this restaurant?</h3>
+    <p>You're about to permanently remove <strong id="myrestDeleteName"></strong>. This action cannot be undone.</p>
+    <div class="myrest-modal-btns">
+      <button class="myrest-modal-cancel" onclick="myrestCloseModal()">Cancel</button>
+      <button class="myrest-modal-confirm" id="myrestConfirmBtn">Delete Restaurant</button>
+    </div>
+  </div>
+</div>
+
+<!-- MYREST TOASTS -->
+<div class="myrest-toasts" id="myrestToasts"></div>
+
+<script>
+// ── DATE ──
+document.getElementById('dateChip').textContent =
+  new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// ── COUNTER ANIMATION ──
+function animateCount(el,target,prefix='',suffix='',decimals=0,duration=1200){
+  let s=0,step=target/60;
+  const t=setInterval(()=>{
+    s=Math.min(s+step,target);
+    el.textContent=prefix+(decimals?s.toFixed(decimals):Math.floor(s))+suffix;
+    if(s>=target)clearInterval(t);
+  },duration/60);
+}
+setTimeout(()=>{
+  animateCount(document.getElementById('statRevenue'),12840,'₹');
+  animateCount(document.getElementById('statRating'),4.6,'','',1);
+  animateCount(document.getElementById('statTime'),22,'','m');
+},300);
+
+// ── BAR CHART ──
+const weekData=[
+  {label:'Mon',val:8200,h:62},{label:'Tue',val:11500,h:87},{label:'Wed',val:9800,h:74},
+  {label:'Thu',val:13200,h:100},{label:'Fri',val:10600,h:80},{label:'Sat',val:15400,h:116},
+  {label:'Sun',val:12840,h:97,today:true}
+];
+const chart=document.getElementById('barChart');
+weekData.forEach(d=>{
+  chart.innerHTML+=`<div class="bar-wrap">
+    <div class="bar${d.today?' today':''}" data-val="₹${d.val.toLocaleString()}" style="height:0" data-h="${d.h}px"></div>
+    <div class="bar-label">${d.label}</div>
+  </div>`;
+});
+setTimeout(()=>{ document.querySelectorAll('.bar').forEach(b=>{b.style.height=b.dataset.h;}); },400);
+
+// ── MENU ITEMS ──
+const menuItems=[
+  {emoji:'🍕',name:'Margherita Pizza',meta:'Best Seller · 12 orders today',price:'₹299',on:true},
+  {emoji:'🍔',name:'Veg Burger Deluxe',meta:'Popular · 8 orders today',price:'₹189',on:true},
+  {emoji:'🍜',name:'Butter Chicken Bowl',meta:'Chef Special',price:'₹349',on:true},
+  {emoji:'🥗',name:'Caesar Salad',meta:'Healthy Pick',price:'₹229',on:false},
+  {emoji:'🧁',name:'Choco Lava Cake',meta:'Dessert · 6 orders today',price:'₹149',on:true},
+];
+const menuList=document.getElementById('menuList');
+menuItems.forEach(m=>{
+  const el=document.createElement('div');
+  el.className='menu-item';
+  el.innerHTML=`
+    <div class="menu-emoji">${m.emoji}</div>
+    <div class="menu-info"><div class="menu-name">${m.name}</div><div class="menu-meta">${m.meta}</div></div>
+    <div class="menu-price">${m.price}</div>
+    <div class="toggle${m.on?' on':''}" onclick="toggleMenu(this,'${m.name}')"></div>`;
+  menuList.appendChild(el);
+});
+function toggleMenu(el,name){
+  el.classList.toggle('on');
+  const on=el.classList.contains('on');
+  showToast(`${name} marked as ${on?'Available':'Unavailable'}`,on?'success':'error');
+}
+
+// ── ORDERS ──
+const orders=[
+  {id:'#4821',customer:'Arjun Sharma',items:'Margherita Pizza × 2, Coke × 2',time:'2 min ago',total:'₹718',status:'new'},
+  {id:'#4820',customer:'Priya Mehta',items:'Butter Chicken Bowl, Naan × 3',time:'8 min ago',total:'₹529',status:'prep'},
+  {id:'#4819',customer:'Rohit Verma',items:'Veg Burger × 2, Fries × 2',time:'14 min ago',total:'₹496',status:'ready'},
+  {id:'#4818',customer:'Sneha Patel',items:'Caesar Salad, Lemon Soda',time:'22 min ago',total:'₹279',status:'delivered'},
+];
+const statusLabels={new:'NEW ORDER',prep:'PREPARING',ready:'READY',delivered:'DELIVERED'};
+function renderOrders(){
+  const feed=document.getElementById('orderFeed');
+  feed.innerHTML='';
+  orders.forEach((o,i)=>{
+    const c=document.createElement('div');
+    c.className='order-card';c.style.animationDelay=(i*.06)+'s';
+    let act='';
+    if(o.status==='new') act=`<button class="btn-sm btn-accept" onclick="updateOrder(${i},'prep')">✓ Accept</button><button class="btn-sm btn-reject" onclick="rejectOrder(${i})">✗ Reject</button>`;
+    else if(o.status==='prep') act=`<button class="btn-sm btn-ready" onclick="updateOrder(${i},'ready')" style="flex:unset;width:100%;">Mark Ready</button>`;
+    else if(o.status==='ready') act=`<button class="btn-sm btn-accept" onclick="updateOrder(${i},'delivered')" style="flex:unset;width:100%;">Mark Delivered</button>`;
+    c.innerHTML=`
+      <div class="order-top"><span class="order-id">${o.id}</span><span class="order-status ${o.status}">${statusLabels[o.status]}</span></div>
+      <div class="order-customer">${o.customer}</div>
+      <div class="order-items">${o.items}</div>
+      <div class="order-bottom">
+        <div class="order-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${o.time}</div>
+        <div class="order-total">${o.total}</div>
+      </div>
+      ${act?`<div class="order-actions">${act}</div>`:''}`;
+    feed.appendChild(c);
+  });
+  const p=orders.filter(o=>o.status!=='delivered').length;
+  document.getElementById('pendingCount').textContent=p+' pending';
+  document.getElementById('orderCount').textContent=p;
+}
+renderOrders();
+function updateOrder(i,s){orders[i].status=s;showToast({prep:'Order accepted! 🍳',ready:'Order ready! 🎉',delivered:'Delivered! ✅'}[s],'success');renderOrders();}
+function rejectOrder(i){orders.splice(i,1);showToast('Order rejected.','error');renderOrders();}
+
+// ── REVIEWS ──
+const reviews=[
+  {author:'Priya R.',stars:5,text:'Amazing food! The pizza was perfect. Will order again 🔥',time:'1h ago'},
+  {author:'Karan M.',stars:4,text:'Good taste, packaging could be better. Delivery was fast!',time:'3h ago'},
+  {author:'Sneha T.',stars:5,text:'Butter chicken is outstanding. Best in the city!',time:'5h ago'},
+];
+const rList=document.getElementById('reviewList');
+reviews.forEach(r=>{
+  rList.innerHTML+=`<div class="review-item">
+    <div class="review-top">
+      <span class="review-author">${r.author}</span>
+      <div class="stars">${[1,2,3,4,5].map(n=>`<span class="star${n>r.stars?' empty':''}">${n<=r.stars?'★':'☆'}</span>`).join('')}</div>
+    </div>
+    <div class="review-text">${r.text}</div>
+    <div class="review-time">${r.time}</div>
+  </div>`;
+});
+
+// ── RESTAURANT TOGGLE ──
+let isOpen=true;
+function toggleRestaurant(){
+  isOpen=!isOpen;
+  const dot=document.getElementById('statusDot');
+  const text=document.getElementById('statusText');
+  const wrap=dot.closest('.restaurant-status');
+  dot.style.background=isOpen?'var(--green)':'var(--amber)';
+  dot.style.boxShadow=isOpen?'0 0 8px var(--green)':'0 0 8px var(--amber)';
+  text.style.color=isOpen?'var(--green)':'var(--amber)';
+  text.textContent=isOpen?'Restaurant Open':'Restaurant Closed';
+  wrap.style.background=isOpen?'var(--green-dim)':'var(--amber-dim)';
+  wrap.style.borderColor=isOpen?'rgba(16,185,129,0.2)':'rgba(245,158,11,0.2)';
+  showToast(isOpen?'Restaurant is now OPEN 🟢':'Restaurant is now CLOSED 🔴',isOpen?'success':'error');
+}
+
+// ── AUTO ORDER ──
+const names=['Rahul K.','Anjali S.','Vikram D.','Pooja M.','Amit B.'];
+const dishes=['Paneer Tikka × 2','Masala Dosa, Filter Coffee','Veg Biryani × 1','Dal Makhani, Butter Naan × 3'];
+let orderNum=4822;
+setInterval(()=>{
+  const o={id:`#${orderNum++}`,customer:names[Math.floor(Math.random()*names.length)],
+    items:dishes[Math.floor(Math.random()*dishes.length)],
+    time:'Just now',total:`₹${Math.floor(Math.random()*400+180)}`,status:'new'};
+  orders.unshift(o);if(orders.length>6)orders.pop();
+  renderOrders();showToast(`New order ${o.id} from ${o.customer}! 🛎️`,'success');
+},18000);
+
+// ── TAB SWITCH ──
+function switchTab(el,period){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const data=period==='month'
+    ?[78,92,85,110,105,130,115,98,122,134,118,126,140,108,95,100,115,128,138,142,129,115,110,118,125,132,140,148,137,142]
+    :[62,87,74,100,80,116,97];
+  document.querySelectorAll('.bar').forEach((b,i)=>{b.style.height='0';setTimeout(()=>{b.style.height=(data[i]||50)+'px';},50);});
+}
+
+// ── TOAST ──
+function showToast(msg,type=''){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;t.innerHTML=`<span>${msg}</span>`;
+  c.appendChild(t);setTimeout(()=>t.remove(),3200);
+}
+
+// ── MYREST DELETE MODAL ──
+(function(){
+  'use strict';
+  var _id=null;
+  window.myrestDelete=function(id,name){
+    _id=id;
+    document.getElementById('myrestDeleteName').textContent='\u201c'+name+'\u201d';
+    document.getElementById('myrestOverlay').classList.add('open');
+    document.getElementById('myrestConfirmBtn').onclick=function(){
+      myrestCloseModal();
+      // FLASK: window.location.href='/delete-restaurant/'+_id;
+      myrestToast('🗑️ Restaurant deleted successfully.','ok');
+    };
+  };
+  window.myrestCloseModal=function(){
+    document.getElementById('myrestOverlay').classList.remove('open');_id=null;
+  };
+  document.getElementById('myrestOverlay').addEventListener('click',function(e){if(e.target===this)myrestCloseModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')myrestCloseModal();});
+  function myrestToast(msg,type){
+    var w=document.getElementById('myrestToasts');
+    var t=document.createElement('div');
+    t.className='myrest-toast '+(type||'');t.textContent=msg;
+    w.appendChild(t);setTimeout(function(){t.remove();},3200);
+  }
+  window.myrestToast=myrestToast;
+}());
+</script>
+</body>
+</html>

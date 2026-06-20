@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Restaurant Registration — FoodDash</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+
+/* ════════════════════════════════
+   RESET & BASE
+════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #0d0f17;
+  --bg2:         #111318;
+  --surface:     rgba(255,255,255,0.04);
+  --surface-h:   rgba(255,255,255,0.07);
+  --border:      rgba(255,255,255,0.08);
+  --border-h:    rgba(255,255,255,0.18);
+  --red:         #E23744;
+  --red2:        #c41d30;
+  --red-glow:    rgba(226,55,68,0.25);
+  --red-dim:     rgba(226,55,68,0.12);
+  --amber:       #F59E0B;
+  --amber-dim:   rgba(245,158,11,0.12);
+  --green:       #10B981;
+  --green-dim:   rgba(16,185,129,0.12);
+  --cyan:        #06B6D4;
+  --text:        #F0F1F5;
+  --muted:       #6B7280;
+  --muted2:      #9CA3AF;
+  --radius:      14px;
+  --radius-sm:   9px;
+  --transition:  0.22s ease;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px 16px 60px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── ambient blobs ── */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+body::before {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(226,55,68,0.1), transparent 70%);
+  top: -160px; left: -160px;
+}
+body::after {
+  width: 420px; height: 420px;
+  background: radial-gradient(circle, rgba(6,182,212,0.07), transparent 70%);
+  bottom: -100px; right: -100px;
+  animation-delay: -6s;
+}
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(40px, 30px) scale(1.1); }
+}
+
+/* ════════════════════════════════
+   TOP BAR
+════════════════════════════════ */
+.topbar {
+  width: 100%; max-width: 860px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 32px;
+  position: relative; z-index: 2;
+  animation: slideDown 0.5s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes slideDown {
+  from { opacity:0; transform: translateY(-16px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.logo-mark {
+  width: 40px; height: 40px; border-radius: 11px;
+  background: var(--red);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 17px; color: #fff;
+  box-shadow: 0 0 20px var(--red-glow);
+  flex-shrink: 0;
+}
+.logo-text { font-size: 1rem; font-weight: 800; }
+.logo-text span { color: var(--red); }
+.topbar-badge {
+  margin-left: auto;
+  padding: 5px 12px; border-radius: 99px;
+  background: var(--red-dim); border: 1px solid rgba(226,55,68,0.25);
+  font-size: 0.65rem; font-weight: 700; color: var(--red);
+  letter-spacing: 0.07em; text-transform: uppercase;
+}
+
+/* ════════════════════════════════
+   CARD
+════════════════════════════════ */
+.card {
+  width: 100%; max-width: 860px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  overflow: hidden;
+  position: relative; z-index: 2;
+  animation: riseUp 0.65s cubic-bezier(0.22,1,0.36,1) 0.08s both;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04) inset;
+}
+@keyframes riseUp {
+  from { opacity:0; transform: translateY(30px) scale(0.98); }
+  to   { opacity:1; transform: translateY(0)    scale(1); }
+}
+
+/* top gradient line */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 8%; right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--red), transparent);
+  border-radius: 99px;
+}
+
+/* ── CARD HEADER ── */
+.card-header {
+  padding: 28px 32px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.card-title {
+  font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--text), var(--muted2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.card-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+.step-pill {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 99px;
+  background: var(--red-dim); border: 1px solid rgba(226,55,68,0.2);
+  font-size: 0.65rem; font-weight: 700; color: var(--red);
+  white-space: nowrap;
+}
+.step-pill::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red);
+  animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+/* ── CARD BODY ── */
+.card-body { padding: 28px 32px 32px; }
+
+/* ════════════════════════════════
+   SECTION DIVIDERS
+════════════════════════════════ */
+.form-section {
+  margin-bottom: 28px;
+}
+.section-label {
+  font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted);
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.section-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: var(--border);
+}
+
+/* ════════════════════════════════
+   GRID LAYOUTS
+════════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.span-2 { grid-column: span 2; }
+
+/* ════════════════════════════════
+   FIELD
+════════════════════════════════ */
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label {
+  font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--muted2);
+  display: flex; align-items: center; gap: 6px;
+}
+.field label svg {
+  width: 13px; height: 13px;
+  stroke: var(--muted); fill: none;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.required-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--red); margin-left: 1px; flex-shrink: 0;
+}
+
+/* ── INPUTS ── */
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-wrap .icon {
+  position: absolute; left: 14px;
+  width: 15px; height: 15px;
+  stroke: var(--muted); fill: none;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  pointer-events: none;
+  transition: stroke var(--transition);
+}
+.input-wrap input,
+.input-wrap select,
+.field textarea {
+  width: 100%;
+  padding: 12px 14px 12px 40px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.84rem;
+  outline: none;
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+appearance: none;
+}
+.input-wrap select option { background: #1a1c25; }
+.input-wrap input::placeholder,
+.field textarea::placeholder { color: rgba(156,163,175,0.4); }
+
+/* time inputs — no left icon */
+.input-wrap.no-icon input { padding-left: 14px; }
+
+/* focus */
+.input-wrap input:focus,
+.input-wrap select:focus,
+.field textarea:focus {
+  border-color: rgba(226,55,68,0.5);
+  background: rgba(255,255,255,0.06);
+  box-shadow: 0 0 0 3px var(--red-dim);
+}
+.input-wrap:focus-within .icon { stroke: var(--red); }
+
+/* valid */
+.input-wrap input:not(:placeholder-shown):valid,
+.input-wrap select:valid:not([value=""]) {
+  border-color: rgba(16,185,129,0.35);
+}
+
+/* textarea */
+.field textarea {
+  padding: 12px 14px;
+  resize: vertical;
+  min-height: 96px;
+  line-height: 1.6;
+}
+.field textarea:focus {
+  border-color: rgba(226,55,68,0.5);
+  background: rgba(255,255,255,0.06);
+  box-shadow: 0 0 0 3px var(--red-dim);
+}
+
+/* select arrow */
+.select-arrow {
+  position: absolute; right: 12px;
+  pointer-events: none;
+  stroke: var(--muted); fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  width: 12px; height: 12px;
+  transition: stroke var(--transition);
+}
+.input-wrap:focus-within .select-arrow { stroke: var(--red); }
+
+/* time row */
+.time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.time-divider {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; color: var(--muted); font-weight: 600;
+  padding-top: 26px;
+}
+
+/* ════════════════════════════════
+   UPLOAD BOXES
+════════════════════════════════ */
+.upload-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
+
+.upload-box {
+  position: relative;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  background: rgba(255,255,255,0.02);
+  cursor: pointer;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  transition: border-color var(--transition), background var(--transition), transform var(--transition);
+  overflow: hidden;
+  text-align: center;
+}
+.upload-box:hover {
+  border-color: rgba(226,55,68,0.4);
+  background: var(--red-dim);
+  transform: translateY(-2px);
+}
+.upload-box input[type="file"] {
+  position: absolute; inset: 0;
+  opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.upload-box-logo { height: 120px; }
+.upload-box-banner { height: 120px; }
+
+.upload-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--red-dim); border: 1px solid rgba(226,55,68,0.2);
+  transition: background var(--transition);
+}
+.upload-box:hover .upload-icon { background: rgba(226,55,68,0.25); }
+.upload-icon svg {
+  width: 18px; height: 18px;
+  stroke: var(--red); fill: none;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.upload-title {
+  font-size: 0.75rem; font-weight: 700; color: var(--text);
+}
+.upload-sub {
+  font-size: 0.62rem; color: var(--muted);
+  padding: 0 10px; line-height: 1.5;
+}
+.upload-tag {
+  font-size: 0.58rem; font-weight: 700; padding: 2px 8px;
+  border-radius: 99px; background: var(--surface-h);
+  color: var(--muted2); text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* preview */
+.preview-img {
+  position: absolute; inset: 0;
+  object-fit: cover; width: 100%; height: 100%;
+  border-radius: var(--radius);
+  display: none;
+}
+.preview-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.55);
+  border-radius: var(--radius);
+  display: none;
+  align-items: center; justify-content: center;
+  flex-direction: column; gap: 4px;
+  font-size: 0.65rem; font-weight: 600; color: #fff;
+}
+.upload-box:hover .preview-overlay { display: flex; }
+.preview-overlay svg {
+  width: 20px; height: 20px;
+  stroke: #fff; fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ════════════════════════════════
+   CHAR COUNTER
+════════════════════════════════ */
+.field-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 4px;
+}
+.hint { font-size: 0.62rem; color: var(--muted); }
+.char-count { font-size: 0.62rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ════════════════════════════════
+   OPERATING HOURS TOGGLE
+════════════════════════════════ */
+.hours-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+.hours-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.2);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.hours-icon svg { width: 15px; height: 15px; stroke: var(--amber); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hours-text { flex: 1; }
+.hours-text p { font-size: 0.78rem; font-weight: 600; }
+.hours-text span { font-size: 0.65rem; color: var(--muted); }
+.toggle-switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; cursor: pointer; }
+.toggle-switch input { display: none; }
+.toggle-track {
+  position: absolute; inset: 0; border-radius: 99px;
+  background: var(--border2, rgba(255,255,255,0.12));
+  transition: background 0.25s;
+}
+.toggle-switch input:checked + .toggle-track { background: var(--green); }
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #fff;
+  transition: left 0.25s cubic-bezier(0.22,1,0.36,1);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.toggle-switch input:checked ~ .toggle-thumb { left: 21px; }
+
+/* ════════════════════════════════
+   CUISINE TAG SELECTOR
+════════════════════════════════ */
+.cuisine-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cuisine-tag {
+  padding: 6px 12px; border-radius: 99px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+  font-size: 0.7rem; font-weight: 600; color: var(--muted2);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), color var(--transition), transform 0.15s;
+  user-select: none;
+}
+.cuisine-tag:hover { border-color: rgba(226,55,68,0.35); color: var(--text); transform: translateY(-1px); }
+.cuisine-tag.selected { background: var(--red-dim); border-color: rgba(226,55,68,0.45); color: var(--red); }
+
+/* ════════════════════════════════
+   BUTTONS
+════════════════════════════════ */
+.btn-row {
+  display: flex; gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+.btn-save {
+  flex: 1;
+  padding: 14px 24px;
+  border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--red), #c41d30, #a8001b);
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.84rem; font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.25s;
+  box-shadow: 0 4px 22px var(--red-glow);
+}
+.btn-save::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+}
+.btn-save:hover::before { left: 160%; }
+.btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(226,55,68,0.4); }
+.btn-save:active { transform: translateY(0); }
+.btn-save-inner { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-save-inner svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn-reset {
+  padding: 14px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.04);
+  color: var(--muted2);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.84rem; font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 7px;
+  transition: background var(--transition), border-color var(--transition), color var(--transition), transform 0.15s;
+}
+.btn-reset:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: var(--border-h);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+.btn-reset svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ════════════════════════════════
+   SUCCESS BANNER
+════════════════════════════════ */
+.success-banner {
+  display: none;
+  align-items: center; gap: 12px;
+  padding: 14px 18px;
+  background: var(--green-dim);
+  border: 1px solid rgba(16,185,129,0.25);
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  animation: popIn 0.35s cubic-bezier(0.22,1,0.36,1);
+}
+.success-banner.show { display: flex; }
+@keyframes popIn { from{opacity:0;transform:scale(0.97);} to{opacity:1;transform:scale(1);} }
+.success-banner svg { width: 18px; height: 18px; stroke: var(--green); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.success-banner p { font-size: 0.78rem; font-weight: 600; color: var(--green); }
+
+/* ════════════════════════════════
+   FOOTER
+════════════════════════════════ */
+.card-footer {
+  padding: 14px 32px;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.15);
+  display: flex; align-items: center; gap: 8px;
+}
+.footer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 2s ease-in-out infinite; }
+.card-footer p { font-size: 0.67rem; color: var(--muted); }
+.card-footer span { color: var(--muted2); font-weight: 600; }
+
+/* ════════════════════════════════
+   SCROLLBAR
+════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ════════════════════════════════
+   RESPONSIVE
+════════════════════════════════ */
+@media (max-width: 680px) {
+  body { padding: 24px 12px 48px; }
+  .card-header, .card-body { padding: 20px 18px; }
+  .card-footer { padding: 12px 18px; }
+  .grid-2, .grid-3, .upload-grid { grid-template-columns: 1fr; }
+  .span-2 { grid-column: span 1; }
+  .time-row { grid-template-columns: 1fr 1fr; }
+  .btn-row { flex-direction: column-reverse; }
+  .btn-save, .btn-reset { width: 100%; justify-content: center; }
+  .card-title { font-size: 1.1rem; }
+  .hero-points { display: none; }
+}
+@media (max-width: 400px) {
+  .time-row { grid-template-columns: 1fr; }
+  .time-divider { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo-mark">F</div>
+  <div class="logo-text">Food<span>Dash</span> <span style="color:var(--muted);font-weight:400;">· Owner Panel</span></div>
+  <div class="topbar-badge">New Registration</div>
+</div>
+
+<!-- CARD -->
+<div class="card">
+
+  <!-- HEADER -->
+  <div class="card-header">
+    <div class="header-left">
+      <div class="card-title">Register Your Restaurant</div>
+      <div class="card-sub">Fill in the details below to list your restaurant on FoodDash</div>
+    </div>
+    <div class="step-pill">Step 1 of 1 · Basic Info</div>
+  </div>
+
+  <!-- MENU ITEMS -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Items</div>
+      <div class="card-sub">Toggle availability</div>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+
+      <div
+        style="background:green;color:#fff;font-size:0.68rem;font-weight:700;padding:5px 12px;border-radius:8px;cursor:pointer;"
+        onclick="window.location.href='/restaurant_register_page'">
+        + Add Restaurant
+      </div>
+
+      <div
+        style="background:var(--red);color:#fff;font-size:0.68rem;font-weight:700;padding:5px 12px;border-radius:8px;cursor:pointer;"
+        onclick="showToast('Add item coming soon!','success')">
+        + Add Item
+      </div>
+
+    </div>
+  </div>
+
+  <div class="menu-list" id="menuList"></div>
+</div>
+  <!-- BODY -->
+  <div class="card-body">
+
+    <!-- SUCCESS BANNER -->
+    <div class="success-banner" id="successBanner">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      <p>Restaurant registered successfully! Our team will review your details within 24 hours.</p>
+    </div>
+
+    {% if restaurant %}
+<form id="regForm"
+      action="/update_resturent/{{ restaurant.id }}"
+      method="POST"
+      enctype="multipart/form-data">
+{% else %}
+<form id="regForm"
+      action="/resturent_register"
+      method="POST"
+      enctype="multipart/form-data">
+{% endif %}
+
+      <!-- ── SECTION 1: Restaurant Identity ── -->
+      <div class="form-section">
+        <div class="section-label">Restaurant Identity</div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+
+          <!-- Restaurant Name -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              Restaurant Name
+              <span class="required-dot"></span>
+            </label>
+            <div class="input-wrap">
+              <input type="text" placeholder="e.g. Rathod's Kitchen"  minlength="3"value="{{ restaurant.resturent_name if restaurant else '' }}" id="restName" name="resturent_name" required>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+          </div>
+
+          <!-- Cuisine Dropdown -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+              Primary Cuisine
+              <span class="required-dot"></span>
+            </label>
+            <div class="input-wrap">
+              <select required id="cuisine" name="cuisine">
+                <option value="" disabled selected>Select cuisine type…</option>
+                <option>North Indian</option>
+                <option>South Indian</option>
+                <option>Chinese</option>
+                <option>Italian / Pizza</option>
+                <option>Fast Food / Burgers</option>
+                <option>Mughlai / Biryani</option>
+                <option>Continental</option>
+                <option>Thai</option>
+                <option>Mexican</option>
+                <option>Desserts & Bakery</option>
+                <option>Healthy / Salads</option>
+                <option>Seafood</option>
+                <option>Street Food</option>
+                <option>Multi-Cuisine</option>
+              </select>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg>
+              <svg class="select-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Cuisine Tag Multi-Select -->
+        <div class="field" style="margin-bottom:0;">
+          <label>
+            <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Additional Cuisine Tags
+          </label>
+          <div class="cuisine-tags" id="cuisineTags">
+            <input type="hidden" id="cuisineTagsInput" name="cuisine_tags">
+            <div class="cuisine-tag" onclick="toggleTag(this)">🍕 Pizza</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🍔 Burgers</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🍛 Biryani</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🍜 Noodles</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🥗 Salads</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🌮 Wraps</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🍰 Desserts</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🥤 Beverages</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🍳 Breakfast</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🌯 Rolls</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🥟 Momos</div>
+            <div class="cuisine-tag" onclick="toggleTag(this)">🫓 Bread</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 2: Contact Info ── -->
+      <div class="form-section">
+        <div class="section-label">Contact Details</div>
+        <div class="grid-2">
+
+          <!-- Phone -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.46-.46a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+              Phone Number
+              <span class="required-dot"></span>
+            </label>
+            <div class="input-wrap">
+                <input type="tel"
+       placeholder="9876543210"
+       required
+       pattern="[6-9][0-9]{9}"
+       maxlength="10"
+       id="phone"
+       name="phone"
+       oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+       inputmode="numeric"
+       value="{{ restaurant.phone if restaurant else '' }}">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.46-.46a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+              Email Address
+              <span class="required-dot"></span>
+            </label>
+            <div class="input-wrap">
+              <input type="email" placeholder="owner@restaurant.com" required id="email" name="email">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="field span-2">
+            <label>
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Full Address
+              <span class="required-dot"></span>
+            </label>
+            <textarea placeholder="Shop No. 12, Ground Floor, MG Road, Lucknow, Uttar Pradesh — 226001" required id="address" oninput="countChars(this,'addrCount',300)"name="address"></textarea>
+            <div class="field-footer">
+              <span class="hint">Include street, landmark, city & PIN code</span>
+              <span class="char-count"><span id="addrCount">0</span>/300</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── SECTION 3: Operating Hours ── -->
+      <div class="form-section">
+        <div class="section-label">Operating Hours</div>
+
+        <div class="hours-row">
+          <div class="hours-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="hours-text">
+            <p>Restaurant is currently Open</p>
+            <span>Toggle to mark as temporarily closed</span>
+          </div>
+     <label class="toggle-switch">
+    <input type="checkbox"
+           checked
+           id="openToggle"
+           name="is_open"
+           value="1"
+           onchange="toggleOpen(this)">
+    <div class="toggle-track"></div>
+    <div class="toggle-thumb"></div>
+</label>
+        </div>
+
+        <div class="time-row" id="hoursFields">
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Opening Time
+              <span class="required-dot"></span>
+            </label>
+            <div class="input-wrap no-icon">
+              <input type="time" id="openTime" value="09:00" name="open_time" required/>
+            </div>
+          </div>
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Closing Time
+              <span class="required-dot"></span>
+            </label>
+            <div class="input-wrap no-icon">
+              <input type="time" id="closeTime" value="23:00" name="close_time" required/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 4: Media Uploads ── -->
+      <div class="form-section">
+        <div class="section-label">Restaurant Media</div>
+        <div class="upload-grid">
+
+          <!-- LOGO -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Restaurant Logo
+            </label>
+            <div class="upload-box upload-box-logo" id="logoBox">
+              <input type="file" accept="image/*" id="logoInput" onchange="previewImage(this,'logoPreview','logoOverlay')"name="logo"/>
+              <img class="preview-img" id="logoPreview" alt="Logo Preview"/>
+              <div class="preview-overlay" id="logoOverlay">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Change
+              </div>
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div class="upload-title">Upload Logo</div>
+              <div class="upload-sub">Square image recommended</div>
+              <div class="upload-tag">PNG · JPG · Max 2MB</div>
+            </div>
+          </div>
+
+          <!-- BANNER -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              Restaurant Banner
+            </label>
+            <div class="upload-box upload-box-banner" id="bannerBox">
+              <input type="file" accept="image/*" id="bannerInput" onchange="previewImage(this,'bannerPreview','bannerOverlay')"name="banner"/>
+              <img class="preview-img" id="bannerPreview" alt="Banner Preview"/>
+              <div class="preview-overlay" id="bannerOverlay">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Change Photo
+              </div>
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <div class="upload-title">Upload Banner Photo</div>
+              <div class="upload-sub">Landscape photo (16:9 recommended)</div>
+              <div class="upload-tag">PNG · JPG · Max 5MB</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── SECTION 5: Additional ── -->
+      <div class="form-section">
+        <div class="section-label">Additional Info</div>
+        <div class="grid-3">
+
+          <!-- Seating Capacity -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+              Seating Capacity
+            </label>
+            <div class="input-wrap">
+              <input type="number" placeholder="e.g. 50" min="1" max="2000" id="capacity" name="capacity"/>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+          </div>
+
+          <!-- Avg Cost -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+              Avg Cost (2 people)
+            </label>
+            <div class="input-wrap">
+              <input type="number" placeholder="e.g. 400" min="0" id="avgCost" name="avg_cost"/>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+          </div>
+
+          <!-- GSTIN -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+              GSTIN <span style="font-weight:400;text-transform:none;color:var(--muted);font-size:0.58rem;">(optional)</span>
+            </label>
+            <div class="input-wrap">
+     <input type="text"
+       placeholder="22AAAAA0000A1Z5"
+       maxlength="15"
+       pattern="^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}Z[A-Z0-9]{1}$"
+       style="text-transform:uppercase;letter-spacing:0.06em;"
+       id="gstin"
+       name="gstin"
+       oninput="this.value=this.value.toUpperCase()">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="field span-2" style="grid-column:1/-1;">
+            <label>
+              <svg viewBox="0 0 24 24"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+              Restaurant Description
+            </label>
+    <textarea
+      placeholder="Tell customers what makes your restaurant special — ambience, signature dishes, story…"
+      id="description"
+      rows="3"
+      oninput="countChars(this,'descCount',250)"
+      name="description">
+      {{ restaurant.description if restaurant else '' }}
+    </textarea>
+            <div class="field-footer">
+              <span class="hint">This appears on your public listing</span>
+              <span class="char-count"><span id="descCount">0</span>/250</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── BUTTONS ── -->
+      <div class="btn-row">
+        <button type="button" class="btn-reset" onclick="resetForm()">
+          <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          Reset Form
+        </button>
+        <button type="submit" class="btn-save">
+          <div class="btn-save-inner">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Restaurant
+          </div>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="card-footer">
+    <div class="footer-dot"></div>
+    <p>Your data is encrypted and secure. <span>FoodDash Owner Panel v2.0</span> · All fields marked <span style="color:var(--red);">●</span> are required.</p>
+  </div>
+
+</div>
+<script>
+// ── IMAGE PREVIEW ──
+function previewImage(input, previewId, overlayId) {
+
+  const file = input.files[0];
+  if (!file) return;
+
+  // Allowed image types
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowed.includes(file.type)) {
+    alert("Only JPG, PNG and WEBP images are allowed.");
+    input.value = "";
+    return;
+  }
+
+  // File size validation
+  if (input.id === "logoInput" && file.size > 2 * 1024 * 1024) {
+    alert("Logo size must be less than 2MB");
+    input.value = "";
+    return;
+  }
+
+  if (input.id === "bannerInput" && file.size > 5 * 1024 * 1024) {
+    alert("Banner size must be less than 5MB");
+    input.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function (e) {
+
+    const img = document.getElementById(previewId);
+
+    img.src = e.target.result;
+    img.style.display = "block";
+
+    document.getElementById(overlayId).style.display = "flex";
+
+    input.closest(".upload-box")
+      .querySelectorAll(".upload-icon,.upload-title,.upload-sub,.upload-tag")
+      .forEach(el => el.style.display = "none");
+  };
+
+  reader.readAsDataURL(file);
+}
+
+
+// ── CUISINE TAGS ──
+function toggleTag(el) {
+
+  el.classList.toggle("selected");
+
+  const selectedTags = [...document.querySelectorAll(".cuisine-tag.selected")]
+    .map(tag => tag.textContent.trim());
+
+  document.getElementById("cuisineTagsInput").value =
+    selectedTags.join(",");
+}
+
+
+// ── OPEN / CLOSED TOGGLE ──
+function toggleOpen(cb) {
+
+  const fields = document.getElementById("hoursFields");
+  const p = cb.closest(".hours-row").querySelector(".hours-text p");
+
+  if (cb.checked) {
+
+    fields.style.opacity = "1";
+    fields.style.pointerEvents = "auto";
+    p.textContent = "Restaurant is currently Open";
+
+  } else {
+
+    fields.style.opacity = "0.35";
+    fields.style.pointerEvents = "none";
+    p.textContent = "Restaurant is Temporarily Closed";
+  }
+}
+
+
+// ── CHARACTER COUNTER ──
+function countChars(el, counterId, max) {
+
+  let len = el.value.length;
+
+  if (len > max) {
+    el.value = el.value.slice(0, max);
+    len = max;
+  }
+
+  const counter = document.getElementById(counterId);
+
+  counter.textContent = len;
+
+  counter.style.color =
+    len > max * 0.85 ? "var(--amber)" : "var(--muted)";
+}
+
+
+// ── FORM SUBMIT VALIDATION ──
+document.getElementById("regForm").addEventListener("submit", function (e) {
+
+  const name = document.getElementById("restName").value.trim();
+  const cuisine = document.getElementById("cuisine").value;
+  const phone = document.getElementById("phone").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const address = document.getElementById("address").value.trim();
+
+  let isValid = true;
+
+  [
+    ["restName", name],
+    ["cuisine", cuisine],
+    ["phone", phone],
+    ["email", email],
+    ["address", address]
+  ].forEach(([id, value]) => {
+
+    const el = document.getElementById(id);
+
+    el.style.borderColor = "";
+    el.style.boxShadow = "";
+
+    if (!value) {
+
+      isValid = false;
+
+      el.style.borderColor = "var(--red)";
+      el.style.boxShadow = "0 0 0 3px rgba(226,55,68,0.25)";
+
+      el.animate(
+        [
+          { transform: "translateX(-5px)" },
+          { transform: "translateX(5px)" },
+          { transform: "translateX(-4px)" },
+          { transform: "translateX(4px)" },
+          { transform: "translateX(0)" }
+        ],
+        { duration: 350 }
+      );
+    }
+  });
+
+  if (!isValid) {
+    e.preventDefault();
+    return;
+  }
+
+  // Phone validation
+  const phoneRegex = /^[6-9][0-9]{9}$/;
+
+  if (!phoneRegex.test(phone)) {
+    e.preventDefault();
+    alert("Please enter a valid 10-digit Indian mobile number.");
+    return;
+  }
+
+  // Email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailRegex.test(email)) {
+    e.preventDefault();
+    alert("Please enter a valid email address.");
+    return;
+  }
+
+  // Time validation
+  const openTime = document.getElementById("openTime").value;
+  const closeTime = document.getElementById("closeTime").value;
+
+  if (
+    document.getElementById("openToggle").checked &&
+    openTime >= closeTime
+  ) {
+    e.preventDefault();
+    alert("Closing time must be after opening time.");
+    return;
+  }
+
+  // Button loading state
+  const btn = document.querySelector(".btn-save");
+
+  btn.disabled = true;
+
+  btn.innerHTML = `
+    <div class="btn-save-inner">
+      Saving...
+    </div>
+  `;
+});
+
+
+// ── RESET FORM ──
+function resetForm() {
+
+  document.getElementById("regForm").reset();
+
+  // Reset previews
+  ["logoPreview", "bannerPreview"].forEach(id => {
+
+    const img = document.getElementById(id);
+
+    img.style.display = "none";
+    img.src = "";
+  });
+
+  // Reset overlays
+  ["logoOverlay", "bannerOverlay"].forEach(id => {
+    document.getElementById(id).style.display = "none";
+  });
+
+  // Restore upload text
+  document.querySelectorAll(".upload-box").forEach(box => {
+
+    box.querySelectorAll(
+      ".upload-icon,.upload-title,.upload-sub,.upload-tag"
+    ).forEach(el => el.style.display = "");
+  });
+
+  // Reset tags
+  document.querySelectorAll(".cuisine-tag").forEach(tag => {
+    tag.classList.remove("selected");
+  });
+
+  document.getElementById("cuisineTagsInput").value = "";
+
+  // Reset counters
+  document.getElementById("addrCount").textContent = "0";
+  document.getElementById("descCount").textContent = "0";
+
+  // Hide success banner
+  document.getElementById("successBanner").classList.remove("show");
+
+  // Reset operating hours
+  document.getElementById("hoursFields").style.opacity = "1";
+  document.getElementById("hoursFields").style.pointerEvents = "auto";
+
+  const toggle = document.getElementById("openToggle");
+
+  if (toggle) {
+    toggle.checked = true;
+    toggleOpen(toggle);
+  }
+}
+</script>
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</body>
+</html>

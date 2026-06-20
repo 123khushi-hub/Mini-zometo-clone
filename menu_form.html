@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Add Menu Item — FoodDash</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#111218;
+  --surface:#1A1C25;
+  --surface2:#21242F;
+  --surface3:#272A36;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.14);
+  --red:#E23744;
+  --red-dim:rgba(226,55,68,0.15);
+  --red-glow:rgba(226,55,68,0.3);
+  --amber:#F59E0B;
+  --amber-dim:rgba(245,158,11,0.12);
+  --green:#10B981;
+  --green-dim:rgba(16,185,129,0.12);
+  --blue:#3B82F6;
+  --blue-dim:rgba(59,130,246,0.12);
+  --text:#F1F1F3;
+  --muted:#6B7280;
+  --muted2:#9CA3AF;
+  --header-h:64px;
+}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* ── AMBIENT BACKGROUND ── */
+body::before,body::after{
+  content:'';position:fixed;border-radius:50%;
+  filter:blur(120px);pointer-events:none;z-index:0;
+  animation:drift 14s ease-in-out infinite alternate;
+}
+body::before{
+  width:480px;height:480px;
+  background:radial-gradient(circle,rgba(226,55,68,0.10),transparent 70%);
+  top:-140px;left:-140px;
+}
+body::after{
+  width:420px;height:420px;
+  background:radial-gradient(circle,rgba(245,158,11,0.06),transparent 70%);
+  bottom:-120px;right:-100px;animation-delay:-6s;
+}
+@keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(36px,28px) scale(1.08);}}
+
+/* ── NAVBAR ── */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:var(--header-h);
+  background:rgba(17,18,24,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-mark{
+  width:36px;height:36px;border-radius:10px;background:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:16px;color:#fff;
+  box-shadow:0 0 18px var(--red-glow);flex-shrink:0;
+}
+.logo-text{font-weight:800;font-size:1rem;letter-spacing:-0.01em;color:var(--text);}
+.logo-text span{color:var(--red);}
+.nav-crumb{
+  font-size:0.78rem;color:var(--muted);margin-left:4px;
+  display:flex;align-items:center;gap:6px;
+}
+.nav-crumb b{color:var(--muted2);font-weight:600;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.btn-back-nav{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 16px;border-radius:9px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--muted2);font-size:0.78rem;font-weight:600;
+  text-decoration:none;cursor:pointer;
+  transition:background 0.18s,border-color 0.18s,color 0.18s,transform 0.15s;
+}
+.btn-back-nav:hover{background:var(--surface3);border-color:var(--border2);color:var(--text);transform:translateY(-1px);}
+.btn-back-nav svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ── PAGE LAYOUT ── */
+.page{
+  padding:calc(var(--header-h) + 36px) 20px 60px;
+  display:flex;align-items:flex-start;justify-content:center;
+  position:relative;z-index:2;min-height:100vh;
+}
+
+/* ── CARD ── */
+.card{
+  width:100%;max-width:680px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  border-radius:20px;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  overflow:hidden;position:relative;
+  box-shadow:0 32px 80px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.04) inset;
+  animation:riseUp 0.6s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes riseUp{from{opacity:0;transform:translateY(28px) scale(0.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.card::before{
+  content:'';position:absolute;top:0;left:8%;right:8%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--amber),var(--red),transparent);
+  border-radius:99px;
+}
+
+/* ── CARD HEADER ── */
+.card-header{
+  padding:28px 32px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+}
+.card-title{
+  font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;
+  background:linear-gradient(90deg,var(--text),var(--muted2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.card-sub{font-size:0.76rem;color:var(--muted);margin-top:5px;}
+.step-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:99px;
+  background:var(--red-dim);border:1px solid rgba(226,55,68,0.2);
+  font-size:0.65rem;font-weight:700;color:var(--red);white-space:nowrap;
+}
+.step-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1.6s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* ── CARD BODY ── */
+.card-body{padding:28px 32px 32px;}
+
+/* ── ALERT / ERROR BANNER ── */
+.alert{
+  display:none;align-items:center;gap:12px;
+  padding:13px 16px;border-radius:11px;margin-bottom:20px;
+  font-size:0.78rem;font-weight:600;
+  animation:popIn 0.3s cubic-bezier(0.22,1,0.36,1);
+}
+.alert.show{display:flex;}
+.alert.error{background:var(--red-dim);border:1px solid rgba(226,55,68,0.25);color:var(--red);}
+.alert.success{background:var(--green-dim);border:1px solid rgba(16,185,129,0.25);color:var(--green);}
+.alert svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+@keyframes popIn{from{opacity:0;transform:scale(0.97);}to{opacity:1;transform:scale(1);}}
+
+/* ── SECTIONS ── */
+.form-section{margin-bottom:26px;}
+.section-label{
+  font-size:0.62rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:16px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── GRID ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.span-2{grid-column:span 2;}
+
+/* ── FIELD ── */
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;}
+.field:last-child{margin-bottom:0;}
+.field label{
+  font-size:0.7rem;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;
+  color:var(--muted2);display:flex;align-items:center;gap:6px;
+}
+.field label svg{width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.required-dot{width:5px;height:5px;border-radius:50%;background:var(--red);margin-left:1px;flex-shrink:0;}
+.field-hint{font-size:0.64rem;color:var(--muted);margin-top:2px;}
+.field-error{font-size:0.66rem;color:var(--red);margin-top:3px;display:none;align-items:center;gap:5px;}
+.field-error.show{display:flex;}
+.field-error svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.2;flex-shrink:0;}
+
+/* ── INPUTS ── */
+.input-wrap{position:relative;display:flex;align-items:center;}
+.input-wrap .icon{
+  position:absolute;left:14px;width:15px;height:15px;
+  stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+  pointer-events:none;transition:stroke 0.2s;
+}
+.input-wrap input,.input-wrap select,.field textarea{
+  width:100%;padding:12px 14px 12px 40px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;
+  outline:none;transition:border-color 0.2s,background 0.2s,box-shadow 0.2s;
+  -appearance:none;
+}
+.input-wrap select option{background:#1a1c25;}
+.input-wrap input::placeholder,.field textarea::placeholder{color:rgba(156,163,175,0.4);}
+.input-wrap input:focus,.input-wrap select:focus,.field textarea:focus{
+  border-color:rgba(226,55,68,0.5);background:rgba(255,255,255,0.06);
+  box-shadow:0 0 0 3px var(--red-dim);
+}
+.input-wrap:focus-within .icon{stroke:var(--red);}
+.input-wrap input.invalid,.field textarea.invalid{border-color:rgba(226,55,68,0.6);background:rgba(226,55,68,0.05);}
+.input-wrap input.valid{border-color:rgba(16,185,129,0.4);}
+
+/* readonly restaurant id chip */
+.readonly-chip{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 14px;border-radius:10px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid var(--border);
+}
+.readonly-chip svg{width:15px;height:15px;stroke:var(--amber);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.readonly-chip span{font-size:0.84rem;font-weight:600;color:var(--text);}
+.readonly-chip small{font-size:0.66rem;color:var(--muted);margin-left:auto;}
+
+/* select arrow */
+.select-arrow{
+  position:absolute;right:12px;pointer-events:none;
+  stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  width:12px;height:12px;transition:stroke 0.2s;
+}
+.input-wrap:focus-within .select-arrow{stroke:var(--red);}
+
+/* textarea */
+.field textarea{padding:12px 14px;resize:vertical;min-height:80px;line-height:1.6;}
+
+/* char counter */
+.field-footer{display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+.char-count{font-size:0.62rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+
+/* price input prefix */
+.price-wrap input{padding-left:34px;}
+.price-prefix{
+  position:absolute;left:14px;font-weight:700;color:var(--amber);font-size:0.85rem;
+  z-index:1;pointer-events:none;
+}
+.price-wrap .icon{display:none;}
+
+/* ── EMOJI PICKER ── */
+.emoji-field{display:flex;gap:10px;align-items:flex-start;}
+.emoji-preview{
+  width:48px;height:48px;border-radius:11px;flex-shrink:0;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:1.6rem;
+  transition:border-color 0.2s,transform 0.2s;
+}
+.emoji-input-col{flex:1;}
+.emoji-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.emoji-chip{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+  cursor:pointer;transition:background 0.16s,border-color 0.16s,transform 0.15s;
+}
+.emoji-chip:hover{background:var(--red-dim);border-color:rgba(226,55,68,0.3);transform:translateY(-2px);}
+.emoji-chip.active{background:var(--red-dim);border-color:rgba(226,55,68,0.45);}
+
+/* ── VEG / NON-VEG TOGGLE ── */
+.choice-row{display:flex;gap:10px;}
+.choice-btn{
+  flex:1;padding:13px;border-radius:11px;cursor:pointer;
+  background:rgba(255,255,255,0.03);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:0.82rem;font-weight:600;color:var(--muted2);
+  transition:background 0.18s,border-color 0.18s,color 0.18s,transform 0.15s;
+  position:relative;
+}
+.choice-btn input{position:absolute;opacity:0;pointer-events:none;}
+.choice-btn .veg-mark{width:15px;height:15px;border:2px solid var(--green);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.choice-btn .veg-mark::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);}
+.choice-btn .nonveg-mark{width:15px;height:15px;border:2px solid var(--red);border-radius:3px;position:relative;flex-shrink:0;}
+.choice-btn .nonveg-mark::after{content:'';position:absolute;inset:2px;background:var(--red);clip-path:polygon(50% 0%,0% 100%,100% 100%);}
+.choice-btn:hover{transform:translateY(-1px);border-color:var(--border2);}
+.choice-btn.selected-veg{background:var(--green-dim);border-color:rgba(16,185,129,0.45);color:var(--text);}
+.choice-btn.selected-nonveg{background:var(--red-dim);border-color:rgba(226,55,68,0.45);color:var(--text);}
+
+/* ── AVAILABILITY TOGGLE ── */
+.avail-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 14px;border-radius:11px;
+  background:rgba(255,255,255,0.02);border:1px solid var(--border);
+}
+.avail-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.2s;}
+.avail-icon.on{background:var(--green-dim);border:1px solid rgba(16,185,129,0.2);}
+.avail-icon.off{background:var(--red-dim);border:1px solid rgba(226,55,68,0.2);}
+.avail-icon svg{width:15px;height:15px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.avail-icon.on svg{stroke:var(--green);}
+.avail-icon.off svg{stroke:var(--red);}
+.avail-text{flex:1;}
+.avail-text p{font-size:0.8rem;font-weight:600;transition:color 0.2s;}
+.avail-text span{font-size:0.65rem;color:var(--muted);}
+.toggle-switch{position:relative;width:42px;height:23px;flex-shrink:0;cursor:pointer;}
+.toggle-switch input{display:none;}
+.toggle-track{position:absolute;inset:0;border-radius:99px;background:var(--red-dim);border:1px solid rgba(226,55,68,0.3);transition:background 0.25s,border-color 0.25s;}
+.toggle-switch input:checked + .toggle-track{background:var(--green-dim);border-color:rgba(16,185,129,0.35);}
+.toggle-thumb{
+  position:absolute;top:2.5px;left:3px;width:16px;height:16px;border-radius:50%;
+  background:var(--red);transition:left 0.25s cubic-bezier(0.22,1,0.36,1),background 0.25s;
+  box-shadow:0 1px 4px rgba(0,0,0,0.4);
+}
+.toggle-switch input:checked ~ .toggle-thumb{left:23px;background:var(--green);}
+
+/* ── LIVE ITEM PREVIEW CARD ── */
+.preview-card{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;border-radius:12px;
+  background:var(--surface2);border:1px solid var(--border);
+  margin-bottom:18px;transition:border-color 0.2s;
+}
+.preview-emoji{
+  width:42px;height:42px;border-radius:10px;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;
+}
+.preview-info{flex:1;min-width:0;}
+.preview-name{font-size:0.84rem;font-weight:700;color:var(--text);}
+.preview-meta{font-size:0.66rem;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.preview-tag{padding:2px 7px;border-radius:99px;font-weight:700;font-size:0.58rem;text-transform:uppercase;letter-spacing:0.04em;}
+.preview-tag.veg{background:var(--green-dim);color:var(--green);}
+.preview-tag.nonveg{background:var(--red-dim);color:var(--red);}
+.preview-tag.avail{background:var(--green-dim);color:var(--green);}
+.preview-tag.unavail{background:rgba(107,114,128,0.18);color:var(--muted2);}
+.preview-price{font-size:0.92rem;font-weight:800;color:var(--amber);flex-shrink:0;}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:12px;padding-top:24px;border-top:1px solid var(--border);margin-top:8px;}
+.btn-add{
+  flex:1;padding:14px 24px;border:none;border-radius:11px;
+  background:linear-gradient(135deg,var(--red),#c41d30,#a8001b);
+  color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.84rem;font-weight:700;
+  letter-spacing:0.04em;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform 0.15s,box-shadow 0.25s;
+  box-shadow:0 4px 22px var(--red-glow);
+}
+.btn-add::before{
+  content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+  transform:skewX(-20deg);transition:left 0.55s ease;
+}
+.btn-add:hover::before{left:160%;}
+.btn-add:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(226,55,68,0.4);}
+.btn-add:active{transform:translateY(0);}
+.btn-add-inner{display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-add-inner svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+.btn-reset{
+  padding:14px 20px;border:1px solid var(--border);border-radius:11px;
+  background:rgba(255,255,255,0.04);color:var(--muted2);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:0.84rem;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;gap:7px;
+  transition:background 0.2s,border-color 0.2s,color 0.2s,transform 0.15s;
+}
+.btn-reset:hover{background:rgba(255,255,255,0.07);border-color:var(--border2);color:var(--text);transform:translateY(-1px);}
+.btn-reset svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ── FOOTER ── */
+.card-footer{
+  padding:14px 32px;border-top:1px solid var(--border);
+  background:rgba(0,0,0,0.15);display:flex;align-items:center;gap:8px;
+}
+.footer-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s ease-in-out infinite;}
+.card-footer p{font-size:0.67rem;color:var(--muted);}
+.card-footer span{color:var(--muted2);font-weight:600;}
+
+/* ── SPINNER ── */
+.spinner{
+  display:none;width:17px;height:17px;border:2px solid rgba(255,255,255,0.3);
+  border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+
+/* ── FOCUS VISIBLE ── */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.choice-btn:focus-visible,.toggle-switch:focus-visible{
+  outline:2px solid var(--amber);outline-offset:2px;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px){
+  .page{padding:calc(var(--header-h) + 20px) 14px 48px;}
+  .card-header,.card-body{padding:20px 18px;}
+  .card-footer{padding:12px 18px;}
+  .grid-2{grid-template-columns:1fr;}
+  .span-2{grid-column:span 1;}
+  .btn-row{flex-direction:column-reverse;}
+  .btn-add,.btn-reset{width:100%;justify-content:center;}
+  .card-title{font-size:1.05rem;}
+  .nav-crumb{display:none;}
+  .choice-row{flex-direction:column;}
+}
+@media(max-width:400px){
+  .navbar{padding:0 14px;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="nav-logo" href="/owner_dashboard">
+    <div class="logo-mark">F</div>
+    <div class="logo-text">Food<span>Dash</span></div>
+  </a>
+  <div class="nav-crumb">
+    <span>/</span>
+    <span>Menu</span>
+    <span>/</span>
+    <b>Add Item</b>
+  </div>
+  <div class="nav-right">
+    <a href="/owner_dashboard" class="btn-back-nav">
+      <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to Dashboard
+    </a>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+  <div class="card">
+
+    <!-- HEADER -->
+    <div class="card-header">
+      <div>
+        <div class="card-title">Add Menu Item</div>
+        <div class="card-sub">Add a new dish to your restaurant's menu</div>
+      </div>
+      <div class="step-pill">New Item</div>
+    </div>
+
+    <!-- BODY -->
+    <div class="card-body">
+
+      <!-- ERROR ALERT (shown via JS validation or Flask flash) -->
+      <div class="alert error" id="formAlert">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="formAlertText">Please fix the errors below before continuing.</span>
+      </div>
+
+      <!-- LIVE PREVIEW -->
+      <div class="preview-card" id="previewCard">
+        <div class="preview-emoji" id="previewEmoji">🍽️</div>
+        <div class="preview-info">
+          <div class="preview-name" id="previewName">New menu item</div>
+          <div class="preview-meta">
+            <span class="preview-tag veg" id="previewVegTag">VEG</span>
+            <span class="preview-tag avail" id="previewAvailTag">AVAILABLE</span>
+            <span id="previewCategory">Category —</span>
+          </div>
+        </div>
+        <div class="preview-price" id="previewPrice">₹0</div>
+      </div>
+
+      <form action="/add_menu" method="POST" id="menuForm" novalidate>
+
+        <!-- ── SECTION: Restaurant ── -->
+        <div class="form-section">
+          <div class="section-label">Restaurant</div>
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              Restaurant
+            </label>
+            <!-- Restaurant ID passed from Flask context; readonly to the owner -->
+            <div class="readonly-chip">
+              <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              <span>{{ restaurant.resturent_name if restaurant else "Rathod's Kitchen" }}</span>
+              <small>ID #{{ restaurant.id if restaurant else "1" }}</small>
+            </div>
+            <input type="hidden"
+       name="restaurant_id"
+       value="{{ restaurant['id'] }}">
+          </div>
+        </div>
+
+        <!-- ── SECTION: Item Details ── -->
+        <div class="form-section">
+          <div class="section-label">Item Details</div>
+
+          <div class="grid-2">
+
+            <!-- Item Name -->
+            <div class="field span-2">
+              <label>
+                <svg viewBox="0 0 24 24"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+                Item Name
+                <span class="required-dot"></span>
+              </label>
+              <div class="input-wrap">
+                <input type="text" name="item_name" id="itemName" placeholder="e.g. Margherita Pizza" required minlength="2" maxlength="60"/>
+                <svg class="icon" viewBox="0 0 24 24"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+              </div>
+              <div class="field-error" id="errItemName">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Enter at least 2 characters.
+              </div>
+            </div>
+
+            <!-- Price -->
+            <div class="field">
+              <label>
+                <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                Price
+                <span class="required-dot"></span>
+              </label>
+              <div class="input-wrap price-wrap">
+                <span class="price-prefix">₹</span>
+                <input type="number" name="price" id="price" placeholder="299" required min="1" max="9999" step="1"/>
+              </div>
+              <div class="field-error" id="errPrice">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Enter a price between ₹1–₹9999.
+              </div>
+            </div>
+
+            <!-- Category -->
+            <div class="field">
+              <label>
+                <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                Category
+                <span class="required-dot"></span>
+              </label>
+              <div class="input-wrap">
+                <select name="category" id="category" required>
+                  <option value="" disabled selected>Select category…</option>
+                  <option value="Pizza">🍕 Pizza</option>
+                  <option value="Burger">🍔 Burger</option>
+                  <option value="Chinese">🍜 Chinese</option>
+                  <option value="Biryani">🍛 Biryani</option>
+                  <option value="Dessert">🍰 Dessert</option>
+                  <option value="South Indian">🫓 South Indian</option>
+                  <option value="Healthy Food">🥗 Healthy Food</option>
+                </select>
+                <svg class="icon" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg>
+                <svg class="select-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="field-error" id="errCategory">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Please select a category.
+              </div>
+            </div>
+
+            <!-- Emoji / Icon -->
+            <div class="field span-2">
+              <label>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                Emoji / Icon
+              </label>
+              <div class="emoji-field">
+                <div class="emoji-preview" id="emojiPreview">🍽️</div>
+                <div class="emoji-input-col">
+                  <div class="input-wrap">
+                    <input type="text" name="emoji" id="emojiInput" placeholder="Paste an emoji, e.g. 🍕" maxlength="4" value="🍽️"/>
+                  </div>
+                  <div class="emoji-suggestions" id="emojiSuggestions">
+                    <div class="emoji-chip" data-emoji="🍕">🍕</div>
+                    <div class="emoji-chip" data-emoji="🍔">🍔</div>
+                    <div class="emoji-chip" data-emoji="🍜">🍜</div>
+                    <div class="emoji-chip" data-emoji="🍛">🍛</div>
+                    <div class="emoji-chip" data-emoji="🍰">🍰</div>
+                    <div class="emoji-chip" data-emoji="🫓">🫓</div>
+                    <div class="emoji-chip" data-emoji="🥗">🥗</div>
+                    <div class="emoji-chip" data-emoji="🍟">🍟</div>
+                    <div class="emoji-chip" data-emoji="🥤">🥤</div>
+                    <div class="emoji-chip" data-emoji="🍨">🍨</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="field span-2">
+              <label>
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Description
+              </label>
+              <textarea name="description" id="description" placeholder="Brief description of the dish — ingredients, taste, what makes it special…" maxlength="160" oninput="countChars(this,'descCount',160)"></textarea>
+              <div class="field-footer">
+                <span class="field-hint">Shown to customers on the menu</span>
+                <span class="char-count"><span id="descCount">0</span>/160</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── SECTION: Type & Availability ── -->
+        <div class="form-section" style="margin-bottom:0;">
+          <div class="section-label">Type &amp; Availability</div>
+
+          <!-- Veg / Non-Veg -->
+          <div class="field">
+            <label>
+              <svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 11 13 11 13"/></svg>
+              Food Type
+              <span class="required-dot"></span>
+            </label>
+            <div class="choice-row">
+              <label class="choice-btn selected-veg" id="vegBtn">
+                <input type="radio" name="food_type" value="Veg" checked/>
+                <span class="veg-mark"></span>
+                Vegetarian
+              </label>
+              <label class="choice-btn" id="nonvegBtn">
+                <input type="radio" name="food_type" value="Non-Veg"/>
+                <span class="nonveg-mark"></span>
+                Non-Vegetarian
+              </label>
+            </div>
+          </div>
+
+          <!-- Availability -->
+          <div class="field" style="margin-bottom:0;">
+            <label>
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              Availability Status
+            </label>
+            <div class="avail-row">
+              <div class="avail-icon on" id="availIcon">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="avail-text">
+                <p id="availLabel">Available</p>
+                <span>Customers can order this item right now</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" name="availability" id="availToggle" value="Available" checked/>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── BUTTONS ── -->
+        <div class="btn-row">
+          <button type="button" class="btn-reset" onclick="resetForm()">
+            <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            Reset Form
+          </button>
+          <button type="submit" class="btn-add" id="addBtn">
+            <div class="btn-add-inner">
+              <span id="addBtnText">
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-3px;margin-right:6px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Item
+              </span>
+              <div class="spinner" id="addSpinner"></div>
+            </div>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="card-footer">
+      <div class="footer-dot"></div>
+      <p>Changes save instantly to your menu. <span>FoodDash Owner Panel</span> · Fields marked <span style="color:var(--red);">●</span> are required.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── DOM REFS ──
+var itemNameInput   = document.getElementById('itemName');
+var priceInput       = document.getElementById('price');
+var categorySelect   = document.getElementById('category');
+var emojiInput       = document.getElementById('emojiInput');
+var emojiPreview     = document.getElementById('emojiPreview');
+var descTextarea     = document.getElementById('description');
+var availToggle      = document.getElementById('availToggle');
+var availIcon        = document.getElementById('availIcon');
+var availLabel       = document.getElementById('availLabel');
+var vegBtn           = document.getElementById('vegBtn');
+var nonvegBtn        = document.getElementById('nonvegBtn');
+var form             = document.getElementById('menuForm');
+var formAlert        = document.getElementById('formAlert');
+var formAlertText    = document.getElementById('formAlertText');
+
+// preview refs
+var previewEmoji     = document.getElementById('previewEmoji');
+var previewName      = document.getElementById('previewName');
+var previewPrice     = document.getElementById('previewPrice');
+var previewCategory  = document.getElementById('previewCategory');
+var previewVegTag    = document.getElementById('previewVegTag');
+var previewAvailTag  = document.getElementById('previewAvailTag');
+
+// ── CHAR COUNTER ──
+function countChars(el, counterId, max) {
+  var len = el.value.length;
+  var counter = document.getElementById(counterId);
+  counter.textContent = len;
+  counter.style.color = len > max * 0.85 ? 'var(--amber)' : 'var(--muted)';
+}
+
+// ── LIVE PREVIEW UPDATE ──
+function updatePreview() {
+  previewEmoji.textContent = emojiInput.value.trim() || '🍽️';
+  previewName.textContent  = itemNameInput.value.trim() || 'New menu item';
+  var priceVal = parseInt(priceInput.value, 10);
+  previewPrice.textContent = '₹' + (isNaN(priceVal) ? '0' : priceVal);
+  previewCategory.textContent = categorySelect.value ? categorySelect.options[categorySelect.selectedIndex].text.replace(/^[^a-zA-Z]+/, '') : 'Category —';
+}
+
+itemNameInput.addEventListener('input', updatePreview);
+priceInput.addEventListener('input', updatePreview);
+categorySelect.addEventListener('change', updatePreview);
+emojiInput.addEventListener('input', function () {
+  emojiPreview.textContent = emojiInput.value.trim() || '🍽️';
+  updatePreview();
+});
+
+// ── EMOJI CHIPS ──
+document.querySelectorAll('.emoji-chip').forEach(function (chip) {
+  chip.addEventListener('click', function () {
+    document.querySelectorAll('.emoji-chip').forEach(function (c) { c.classList.remove('active'); });
+    chip.classList.add('active');
+    var val = chip.getAttribute('data-emoji');
+    emojiInput.value = val;
+    emojiPreview.textContent = val;
+    updatePreview();
+  });
+});
+
+// ── VEG / NON-VEG TOGGLE ──
+function setFoodType(type) {
+  if (type === 'Veg') {
+    vegBtn.classList.add('selected-veg');
+    vegBtn.classList.remove('selected-nonveg');
+    nonvegBtn.classList.remove('selected-veg', 'selected-nonveg');
+    previewVegTag.textContent = 'VEG';
+    previewVegTag.className = 'preview-tag veg';
+  } else {
+    nonvegBtn.classList.add('selected-nonveg');
+    nonvegBtn.classList.remove('selected-veg');
+    vegBtn.classList.remove('selected-veg', 'selected-nonveg');
+    previewVegTag.textContent = 'NON-VEG';
+    previewVegTag.className = 'preview-tag nonveg';
+  }
+}
+vegBtn.addEventListener('click', function () { setFoodType('Veg'); });
+nonvegBtn.addEventListener('click', function () { setFoodType('Non-Veg'); });
+
+// ── AVAILABILITY TOGGLE ──
+availToggle.addEventListener('change', function () {
+  var on = availToggle.checked;
+  availToggle.value = on ? 'Available' : 'Out of Stock';
+  availIcon.className = 'avail-icon ' + (on ? 'on' : 'off');
+  availIcon.innerHTML = on
+    ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+    : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+  availLabel.textContent = on ? 'Available' : 'Out of Stock';
+  availLabel.style.color = on ? 'var(--text)' : 'var(--red)';
+  previewAvailTag.textContent = on ? 'AVAILABLE' : 'OUT OF STOCK';
+  previewAvailTag.className = 'preview-tag ' + (on ? 'avail' : 'unavail');
+});
+
+// ── VALIDATION HELPERS ──
+function showFieldError(inputEl, errEl, show) {
+  if (show) {
+    inputEl.classList.add('invalid');
+    inputEl.classList.remove('valid');
+    errEl.classList.add('show');
+  } else {
+    inputEl.classList.remove('invalid');
+    inputEl.classList.add('valid');
+    errEl.classList.remove('show');
+  }
+}
+
+function validateForm() {
+  var valid = true;
+
+  // Item name
+  var nameVal = itemNameInput.value.trim();
+  if (nameVal.length < 2) {
+    showFieldError(itemNameInput, document.getElementById('errItemName'), true);
+    valid = false;
+  } else {
+    showFieldError(itemNameInput, document.getElementById('errItemName'), false);
+  }
+
+  // Price
+  var priceVal = parseFloat(priceInput.value);
+  if (isNaN(priceVal) || priceVal < 1 || priceVal > 9999) {
+    showFieldError(priceInput, document.getElementById('errPrice'), true);
+    valid = false;
+  } else {
+    showFieldError(priceInput, document.getElementById('errPrice'), false);
+  }
+
+  // Category
+  if (!categorySelect.value) {
+    showFieldError(categorySelect, document.getElementById('errCategory'), true);
+    valid = false;
+  } else {
+    showFieldError(categorySelect, document.getElementById('errCategory'), false);
+  }
+
+  return valid;
+}
+
+// remove invalid state as user fixes fields
+itemNameInput.addEventListener('input', function () {
+  if (itemNameInput.value.trim().length >= 2) showFieldError(itemNameInput, document.getElementById('errItemName'), false);
+});
+priceInput.addEventListener('input', function () {
+  var v = parseFloat(priceInput.value);
+  if (!isNaN(v) && v >= 1 && v <= 9999) showFieldError(priceInput, document.getElementById('errPrice'), false);
+});
+categorySelect.addEventListener('change', function () {
+  if (categorySelect.value) showFieldError(categorySelect, document.getElementById('errCategory'), false);
+});
+
+// ── FORM SUBMIT ──
+form.addEventListener('submit', function (e) {
+  formAlert.classList.remove('show');
+
+  if (!validateForm()) {
+    e.preventDefault();
+    formAlertText.textContent = 'Please fix the errors below before continuing.';
+    formAlert.classList.add('show');
+    formAlert.scrollIntoView({behavior:'smooth', block:'nearest'});
+    return;
+  }
+
+  // show loading state — form then submits normally to /add_menu
+  document.getElementById('addBtnText').style.display = 'none';
+  document.getElementById('addSpinner').style.display = 'inline-block';
+  document.getElementById('addBtn').style.pointerEvents = 'none';
+});
+
+// ── RESET ──
+function resetForm() {
+  form.reset();
+  document.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
+  document.querySelectorAll('.valid').forEach(function (el) { el.classList.remove('valid'); });
+  document.querySelectorAll('.field-error').forEach(function (el) { el.classList.remove('show'); });
+  formAlert.classList.remove('show');
+  document.querySelectorAll('.emoji-chip').forEach(function (c) { c.classList.remove('active'); });
+  emojiInput.value = '🍽️';
+  emojiPreview.textContent = '🍽️';
+  setFoodType('Veg');
+  availToggle.checked = true;
+  availToggle.dispatchEvent(new Event('change'));
+  document.getElementById('descCount').textContent = '0';
+  updatePreview();
+}
+
+// initial preview paint
+updatePreview();
+</script>
+</body>
+</html>
